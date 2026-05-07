@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spotify 3D Rotating Glass Folder</title>
+    <style>
+      :root {
+        --glass-bg: rgba(255, 255, 255, 0.1);
+        --glass-border: rgba(255, 255, 255, 0.2);
+        --spotify-green: #b91d80;
+        --folder-width: 300px;
+        --folder-height: 220px;
+      }
+
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: radial-gradient(circle at center, #281e3a 0%, #000 100%);
+        overflow: hidden;
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      .scene {
+        perspective: 1500px;
+      }
+
+      /* Folder Wrapper */
+      .folder {
+        position: relative;
+        width: var(--folder-width);
+        height: var(--folder-height);
+        transform-style: preserve-3d;
+        /* Default position: Thoda left-facing */
+        transform: rotateX(15deg) rotateY(-15deg);
+        transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        cursor: pointer;
+      }
+
+      /* HOVER: Folder right side ko ghoomte hue niche jayega */
+      .scene:hover .folder {
+        transform: rotateX(25deg) rotateY(20deg) translateY(60px);
+      }
+
+      /* Folder Back */
+      .folder-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        transform: translateZ(-40px);
+        box-shadow: 0 40px 80px rgba(0, 0, 0, 0.7);
+      }
+
+      /* Images Styling */
+      .img-card {
+        position: absolute;
+        width: 150px;
+        height: 150px;
+        border-radius: 12px;
+        background-size: cover;
+        background-position: center;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        left: 75px;
+        top: 35px;
+        transform: translateZ(-20px);
+        opacity: 0;
+      }
+
+      .scene:hover .img-card {
+        opacity: 1;
+      }
+
+      /* Image 1 Pop (Left) */
+      .scene:hover .img-1 {
+        transform: translateZ(50px) translateY(-140px) translateX(-90px)
+          rotate(-15deg);
+      }
+
+      /* Image 2 Pop (Center) */
+      .scene:hover .img-2 {
+        transform: translateZ(100px) translateY(-180px) rotate(0deg);
+      }
+
+      /* Image 3 Pop (Right) */
+      .scene:hover .img-3 {
+        transform: translateZ(50px) translateY(-140px) translateX(90px)
+          rotate(15deg);
+      }
+
+      /* Front Glass */
+      .folder-front {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: rgba(185, 29, 146, 0.18);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 20px;
+        transform-origin: bottom;
+        transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        display: flex;
+        align-items: flex-end;
+        padding: 25px;
+        box-sizing: border-box;
+        z-index: 10;
+      }
+
+      /* Hover: Front glass tilts forward */
+      .scene:hover .folder-front {
+        transform: rotateX(-65deg);
+      }
+
+      /* Spotify Logo */
+      .logo {
+        color: white;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 1.3rem;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      }
+
+      .logo-circle {
+        width: 28px;
+        height: 28px;
+        background: var(--spotify-green);
+        border-radius: 50%;
+        box-shadow: 0 0 15px var(--spotify-green);
+      }
+
+      /* Glow effect on hover */
+      .folder::after {
+        content: "";
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: var(--spotify-green);
+        filter: blur(100px);
+        opacity: 0;
+        transition: 0.8s;
+        z-index: -1;
+        transform: translateZ(-50px);
+      }
+
+      .scene:hover .folder::after {
+        opacity: 0.2;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scene">
+      <div class="folder">
+        <div class="folder-back"></div>
+
+        <div
+          class="img-card img-1"
+          style="
+            background-image: url(&quot;https://i.pinimg.com/736x/a4/c8/d2/a4c8d215225289e1ab926d92d84b9e65.jpg&quot;);
+          "
+        ></div>
+        <div
+          class="img-card img-2"
+          style="
+            background-image: url(&quot;https://i.pinimg.com/1200x/86/f7/23/86f723d83369df88cc98f18459fbb6e6.jpg&quot;);
+          "
+        ></div>
+        <div
+          class="img-card img-3"
+          style="
+            background-image: url(&quot;https://i.pinimg.com/1200x/c0/25/aa/c025aa8ffc942581ea1006ddd15e5144.jpg&quot;);
+          "
+        ></div>
+
+        <div class="folder-front">
+          <div class="logo">
+            <div class="logo-circle"></div>
+            Instagram
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

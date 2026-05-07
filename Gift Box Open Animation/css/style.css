@@ -1,0 +1,201 @@
+ @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap');
+
+        :root {
+            --primary: #e63946;
+            --primary-dark: #b91c1c;
+            --ribbon: #ffb703;
+            --speed: 0.7s;
+            --confetti-1: #ffbe0b;
+            --confetti-2: #fb5607;
+            --confetti-3: #ff006e;
+            --confetti-4: #8338ec;
+            --confetti-5: #3a86ff;
+        }
+
+        body {
+            margin: 0;
+            background: #1d3557;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1200px;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .canvas {
+            cursor: pointer;
+            position: relative;
+            width: 200px;
+            height: 200px;
+        }
+
+        /* Floating Animation */
+        .gift-box {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            transform-style: preserve-3d;
+            transform: rotateX(-15deg) rotateY(-20deg);
+            animation: float 4s ease-in-out infinite;
+            transition: transform var(--speed);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: rotateX(-15deg) rotateY(-20deg) translateY(0); }
+            50% { transform: rotateX(-15deg) rotateY(20deg) translateY(-30px); }
+        }
+
+        /* Box Sides */
+        .side {
+            position: absolute;
+            background: var(--primary);
+            border: 1px solid rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+
+        .ribbon-side {
+            background-image: linear-gradient(to right, transparent 85px, var(--ribbon) 85px, var(--ribbon) 115px, transparent 115px);
+        }
+
+        .box-body {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        .box-body .side { width: 200px; height: 200px; }
+        .front  { transform: translateZ(100px); }
+        .back   { transform: rotateY(180deg) translateZ(100px); }
+        .left   { transform: rotateY(-90deg) translateZ(100px); filter: brightness(0.9); }
+        .right  { transform: rotateY(90deg) translateZ(100px); filter: brightness(0.9); }
+        .bottom { transform: rotateX(-90deg) translateZ(100px); background: var(--primary-dark); box-shadow: 0 50px 50px rgba(0,0,0,0.5); }
+
+        /* Lid Styling */
+        .lid {
+            position: absolute;
+            width: 220px;
+            height: 40px;
+            top: -10px;
+            left: -10px;
+            transform-style: preserve-3d;
+            z-index: 10;
+            transition: transform var(--speed) cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-origin: left;
+        }
+
+        .lid .side { background: var(--primary); border: 1px solid rgba(0,0,0,0.2); }
+        .top { 
+            width: 220px; height: 220px; 
+            transform: rotateX(90deg) translateZ(110px);
+            background: var(--primary);
+            background-image: 
+                linear-gradient(to right, transparent 95px, var(--ribbon) 95px, var(--ribbon) 125px, transparent 125px),
+                linear-gradient(to bottom, transparent 95px, var(--ribbon) 95px, var(--ribbon) 125px, transparent 125px);
+        }
+        .lid-front { width: 220px; height: 40px; transform: translateZ(110px); }
+        .lid-back  { width: 220px; height: 40px; transform: rotateY(180deg) translateZ(110px); }
+        .lid-left  { width: 220px; height: 40px; transform: rotateY(-90deg) translateZ(110px); }
+        .lid-right { width: 220px; height: 40px; transform: rotateY(90deg) translateZ(110px); }
+
+        /* Interaction - Open Lid */
+        .canvas:hover .lid {
+            transform: rotateX(20deg) rotateZ(-130deg) translateY(-60px);
+        }
+
+        .canvas:hover .gift-box {
+            animation: none;
+            transform: rotateX(-20deg) rotateY(30deg) scale(1.1);
+        }
+
+        /* Surprise Animation (Gift Opens) */
+        .surprise-container {
+            position: absolute;
+            top: 20%;
+            left: 25%;
+            transform-style: preserve-3d;
+            transition: all 0.6s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .canvas:hover .surprise-container {
+            opacity: 1;
+            transform: translateZ(60px) translateY(-140px) scale(1.2);
+        }
+
+        .gift-emoji {
+            font-size: 80px;
+            display: inline-block;
+            transition: transform 0.4s ease;
+        }
+
+        /* Transition from Box to Heart on hover */
+        .canvas:hover .gift-emoji::after {
+            content: '❤️';
+            position: absolute;
+            left: 0;
+            animation: changeEmoji 0.5s forwards;
+        }
+        
+        .canvas:hover .gift-emoji {
+            animation: hideOriginal 0.5s forwards;
+        }
+
+        @keyframes hideOriginal {
+            0% { transform: scale(1); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        @keyframes changeEmoji {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .surprise-container h2 {
+            color: white;
+            margin: 0;
+            font-size: 22px;
+            text-align: center;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            white-space: nowrap;
+        }
+
+        /* Particles/Confetti System */
+        .particles {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 1px;
+            height: 1px;
+            pointer-events: none;
+        }
+
+        .particles span {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+        }
+
+        .canvas:hover .particles span {
+            animation: burst 1.2s cubic-bezier(0.1, 0.9, 0.3, 1) forwards;
+        }
+
+        /* Confetti positioning and colors */
+        .particles span:nth-child(1) { --dx: 120px; --dy: -150px; background: var(--confetti-1); }
+        .particles span:nth-child(2) { --dx: -120px; --dy: -150px; background: var(--confetti-2); border-radius: 50%; }
+        .particles span:nth-child(3) { --dx: 180px; --dy: -50px; background: var(--confetti-3); }
+        .particles span:nth-child(4) { --dx: -180px; --dy: -50px; background: var(--confetti-4); border-radius: 50%; }
+        .particles span:nth-child(5) { --dx: 60px; --dy: -200px; background: var(--confetti-5); }
+        .particles span:nth-child(6) { --dx: -60px; --dy: -200px; background: var(--confetti-1); }
+        .particles span:nth-child(7) { --dx: 0px; --dy: -250px; background: var(--confetti-3); border-radius: 50%; }
+        .particles span:nth-child(8) { --dx: 200px; --dy: -120px; background: var(--confetti-2); }
+
+        @keyframes burst {
+            0% { transform: translate(0, 0) rotate(0deg) scale(0); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) rotate(360deg) scale(1); opacity: 0; }
+        }

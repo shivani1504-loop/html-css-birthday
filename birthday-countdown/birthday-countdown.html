@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Countdown Timer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --c1: #c084fc;
+      --c2: #f0abfc;
+      --c3: #818cf8;
+      --c4: #38bdf8;
+      --c5: #fb7185;
+      --c6: #fde68a;
+      --c7: #a78bfa;
+      --c8: #6ee7b7;
+      --bg-deep: #05000f;
+      --bg-mid:  #120025;
+      --bg-glow: #1a0030;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 30% 20%, #1e003a 0%, #05000f 60%),
+                  radial-gradient(ellipse at 80% 80%, #0d001a 0%, transparent 60%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', monospace;
+      overflow-x: hidden;
+      color: #fff;
+    }
+
+    /* ───── STARFIELD ───── */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      animation: twinkle var(--dur, 3s) ease-in-out infinite var(--delay, 0s);
+      opacity: 0;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(.4); }
+      50%       { opacity: var(--op, .7); transform: scale(1); }
+    }
+
+    /* little sparkle diamonds */
+    .sparkle-diamond {
+      position: absolute;
+      width: 6px; height: 6px;
+      background: var(--c1);
+      transform: rotate(45deg);
+      animation: twinkle var(--dur, 4s) ease-in-out infinite var(--delay, 0s);
+      opacity: 0;
+    }
+
+    /* ───── CANVAS (confetti) ───── */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ───── MAIN CARD ───── */
+    .card-wrap {
+      position: relative;
+      z-index: 10;
+      width: min(96vw, 680px);
+      padding: 48px 36px 44px;
+      border-radius: 28px;
+      background: linear-gradient(145deg,
+        rgba(80, 20, 160, .28) 0%,
+        rgba(20, 5, 50, .70) 60%,
+        rgba(60, 15, 120, .22) 100%);
+      border: 1px solid rgba(167, 139, 250, .22);
+      backdrop-filter: blur(24px);
+      box-shadow:
+        0 0 0 1px rgba(167,139,250,.08),
+        0 24px 80px rgba(100, 30, 220, .35),
+        0 0 120px rgba(192, 100, 252, .12) inset;
+      overflow: hidden;
+    }
+
+    /* animated border shimmer */
+    .card-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 30px;
+      background: conic-gradient(
+        from var(--angle, 0deg),
+        transparent 0%, var(--c1) 10%, var(--c4) 20%, transparent 30%
+      );
+      z-index: -1;
+      animation: border-spin 6s linear infinite;
+      opacity: .45;
+    }
+
+    @property --angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes border-spin { to { --angle: 360deg; } }
+
+    /* inner mask so border gradient doesn't show inside */
+    .card-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 1px;
+      border-radius: 27px;
+      background: linear-gradient(145deg, #0e0020cc, #05000fdd);
+      z-index: -1;
+    }
+
+    /* ───── AMBIENT ORBS ───── */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb-1 { width: 300px; height: 300px; top: -80px; left: -80px;
+      background: radial-gradient(circle, rgba(160,80,255,.25) 0%, transparent 70%);
+      animation: orb-drift 8s ease-in-out infinite; }
+
+    .orb-2 { width: 250px; height: 250px; bottom: -60px; right: -60px;
+      background: radial-gradient(circle, rgba(56,189,248,.2) 0%, transparent 70%);
+      animation: orb-drift 10s ease-in-out infinite reverse; }
+
+    .orb-3 { width: 200px; height: 200px; top: 50%; right: -40px;
+      background: radial-gradient(circle, rgba(244,114,182,.18) 0%, transparent 70%);
+      animation: orb-drift 12s ease-in-out infinite 2s; }
+
+    @keyframes orb-drift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%       { transform: translate(20px, -15px) scale(1.05); }
+      66%       { transform: translate(-10px, 20px) scale(.95); }
+    }
+
+    /* ───── HEADER ───── */
+    .header { position: relative; z-index: 2; text-align: center; margin-bottom: 32px; }
+
+    .cake-icon {
+      font-size: 52px;
+      display: inline-block;
+      animation: cake-bounce 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px rgba(240,171,252,.7));
+      margin-bottom: 10px;
+    }
+
+    @keyframes cake-bounce {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50%       { transform: translateY(-10px) rotate(4deg); }
+    }
+
+    .main-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(28px, 6vw, 50px);
+      font-weight: 700;
+      background: linear-gradient(90deg, #f0abfc, #a78bfa, #60d9fa, #fb7185, #f0abfc);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 4s linear infinite;
+      letter-spacing: 1px;
+      line-height: 1.1;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    .sub-label {
+      margin-top: 6px;
+      font-size: 10px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: rgba(200, 170, 255, .45);
+    }
+
+    /* ───── DATE INPUT ───── */
+    .date-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 34px;
+    }
+
+    .date-row label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(200,170,255,.55);
+    }
+
+    .date-row input[type="date"] {
+      appearance: none;
+      -webkit-appearance: none;
+      background: rgba(100,50,200,.18);
+      border: 1px solid rgba(167,139,250,.3);
+      border-radius: 12px;
+      padding: 10px 18px;
+      color: #e0d0ff;
+      font-family: 'Orbitron', monospace;
+      font-size: 12px;
+      letter-spacing: 1px;
+      outline: none;
+      cursor: pointer;
+      transition: border-color .3s, box-shadow .3s, background .3s;
+    }
+
+    .date-row input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) opacity(.5);
+      cursor: pointer;
+    }
+
+    .date-row input[type="date"]:hover,
+    .date-row input[type="date"]:focus {
+      border-color: rgba(192,132,252,.7);
+      background: rgba(120,60,220,.25);
+      box-shadow: 0 0 20px rgba(167,139,250,.3);
+    }
+
+    /* ───── COUNTDOWN CARDS ───── */
+    .cards-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .time-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .flip-box {
+      width: 90px;
+      height: 100px;
+      perspective: 800px;
+      cursor: default;
+    }
+
+    @media (max-width: 420px) {
+      .flip-box { width: 72px; height: 84px; }
+      .num { font-size: 32px !important; }
+    }
+
+    .flip-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      background: linear-gradient(160deg,
+        rgba(90,25,170,.75) 0%,
+        rgba(18,5,45,.92) 100%);
+      border: 1px solid rgba(167,139,250,.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 6px 30px rgba(120,50,230,.3),
+        inset 0 1px 0 rgba(255,255,255,.07),
+        inset 0 -1px 0 rgba(0,0,0,.3);
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s;
+    }
+
+    .flip-box:hover .flip-inner {
+      transform: translateY(-5px) scale(1.06) rotateX(6deg);
+      box-shadow:
+        0 16px 50px rgba(167,139,250,.5),
+        inset 0 1px 0 rgba(255,255,255,.14);
+    }
+
+    /* card centre divider */
+    .flip-inner::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 8%; right: 8%;
+      height: 1px;
+      background: rgba(167,139,250,.2);
+    }
+
+    /* top gloss */
+    .flip-inner::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 48%;
+      background: rgba(255,255,255,.04);
+      border-radius: 16px 16px 0 0;
+    }
+
+    /* corner glow dots */
+    .flip-inner .corner-dot {
+      position: absolute;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--c1);
+      opacity: .5;
+      filter: blur(1px);
+    }
+    .flip-inner .corner-dot:nth-child(1) { top: 6px; left: 6px; }
+    .flip-inner .corner-dot:nth-child(2) { top: 6px; right: 6px; background: var(--c4); }
+    .flip-inner .corner-dot:nth-child(3) { bottom: 6px; left: 6px; background: var(--c8); }
+    .flip-inner .corner-dot:nth-child(4) { bottom: 6px; right: 6px; background: var(--c5); }
+
+    .num {
+      font-size: 42px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -2px;
+      position: relative;
+      z-index: 1;
+      text-shadow:
+        0 0 20px rgba(192,132,252,.9),
+        0 0 50px rgba(120,60,255,.5),
+        0 2px 4px rgba(0,0,0,.5);
+      animation: num-pulse 2s ease-in-out infinite;
+      font-feature-settings: 'tnum';
+      font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes num-pulse {
+      0%, 100% { text-shadow: 0 0 20px rgba(192,132,252,.9), 0 0 50px rgba(120,60,255,.5); }
+      50%       { text-shadow: 0 0 35px rgba(220,190,255,1),  0 0 80px rgba(167,100,255,.75); }
+    }
+
+    .card-label {
+      font-size: 8px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: rgba(200,160,255,.5);
+    }
+
+    /* ───── PROGRESS BAR ───── */
+    .progress-section {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      margin-bottom: 24px;
+    }
+
+    .prog-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: rgba(200,170,255,.45);
+      margin-bottom: 8px;
+    }
+
+    .prog-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(100,50,200,.18);
+      border-radius: 100px;
+      border: 1px solid rgba(167,139,250,.12);
+      position: relative;
+      overflow: visible;
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, #7c3aed, #a78bfa, #f0abfc, #f472b6);
+      position: relative;
+      transition: width 1s ease;
+      min-width: 3%;
+      box-shadow: 0 0 12px rgba(167,139,250,.6), 0 0 24px rgba(240,171,252,.3);
+    }
+
+    .prog-dot {
+      position: absolute;
+      right: -7px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #f0abfc, #a78bfa);
+      box-shadow:
+        0 0 10px #e879f9,
+        0 0 24px rgba(232,121,249,.6),
+        0 0 40px rgba(167,139,250,.4);
+      animation: dot-pulse 1.6s ease-in-out infinite;
+      z-index: 2;
+    }
+
+    @keyframes dot-pulse {
+      0%, 100% { transform: translateY(-50%) scale(1);   box-shadow: 0 0 10px #e879f9, 0 0 20px rgba(232,121,249,.5); }
+      50%       { transform: translateY(-50%) scale(1.25); box-shadow: 0 0 18px #e879f9, 0 0 40px rgba(232,121,249,.8); }
+    }
+
+    /* ───── MESSAGE BOX ───── */
+    .msg-box {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 16px 24px;
+      border-radius: 14px;
+      background: rgba(100,40,200,.12);
+      border: 1px solid rgba(167,139,250,.16);
+      margin-bottom: 28px;
+    }
+
+    .msg-text {
+      font-family: 'Dancing Script', cursive;
+      font-size: 20px;
+      color: rgba(220,200,255,.85);
+      line-height: 1.5;
+    }
+
+    /* ───── DECORATIVE BALLOONS ROW ───── */
+    .balloons-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .balloon-icon {
+      font-size: 30px;
+      display: inline-block;
+      cursor: pointer;
+      filter: drop-shadow(0 0 8px rgba(192,132,252,.5));
+      animation: float-b var(--fdur, 3s) ease-in-out infinite var(--fdelay, 0s);
+      transition: transform .2s;
+      user-select: none;
+    }
+
+    .balloon-icon:hover { transform: scale(1.4) rotate(-12deg) !important; }
+
+    @keyframes float-b {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50%       { transform: translateY(-14px) rotate(4deg); }
+    }
+
+    /* ───── CELEBRATION STATE ───── */
+    .celebration {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      animation: cel-pop .7s cubic-bezier(.34,1.56,.64,1) forwards;
+    }
+
+    @keyframes cel-pop {
+      from { transform: scale(.4); opacity: 0; }
+      to   { transform: scale(1);  opacity: 1; }
+    }
+
+    .cel-big-emoji {
+      font-size: 72px;
+      display: block;
+      margin-bottom: 12px;
+      animation: bounce-cel .55s ease infinite alternate;
+      filter: drop-shadow(0 0 20px rgba(240,171,252,.8));
+    }
+
+    @keyframes bounce-cel {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-16px); }
+    }
+
+    .cel-text {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(22px, 5vw, 36px);
+      background: linear-gradient(90deg, #f9a8d4, #c084fc, #67e8f9, #fb7185);
+      background-size: 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 2.5s linear infinite;
+    }
+
+    /* ───── EMPTY STATE ───── */
+    .empty-state {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 40px 0;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: rgba(200,170,255,.35);
+      text-transform: uppercase;
+    }
+
+    /* ───── DECORATIVE GRID LINES ───── */
+    .grid-lines {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      opacity: .04;
+      background-image:
+        linear-gradient(rgba(167,139,250,1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(167,139,250,1) 1px, transparent 1px);
+      background-size: 40px 40px;
+      border-radius: 28px;
+      pointer-events: none;
+    }
+
+    /* ───── SCROLLING TICKER ───── */
+    .ticker-wrap {
+      width: 100%;
+      overflow: hidden;
+      margin-top: 28px;
+      border-top: 1px solid rgba(167,139,250,.1);
+      padding-top: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: ticker-scroll 18s linear infinite;
+    }
+
+    .ticker-item {
+      white-space: nowrap;
+      font-size: 9px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(192,132,252,.35);
+      padding: 0 32px;
+    }
+
+    .ticker-item span { color: rgba(240,171,252,.5); }
+
+    @keyframes ticker-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ───── SCROLLBAR ───── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(167,139,250,.3); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- Starfield -->
+<div id="starfield"></div>
+
+<!-- Confetti canvas -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Main card -->
+<div class="card-wrap">
+  <!-- Decorative elements -->
+  <div class="grid-lines"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="cake-icon">🎂</div>
+    <div class="main-title">Birthday Countdown</div>
+    <div class="sub-label">How long until the big day?</div>
+  </div>
+
+  <!-- Date Picker -->
+  <div class="date-row">
+    <label for="bday-input">Next Birthday &rarr;</label>
+    <input type="date" id="bday-input" />
+  </div>
+
+  <!-- Dynamic area -->
+  <div id="main-display"></div>
+
+  <!-- Balloons -->
+  <div class="balloons-row" id="balloons-row">
+    <span class="balloon-icon" style="--fdur:2.8s;--fdelay:0s">🎈</span>
+    <span class="balloon-icon" style="--fdur:3.2s;--fdelay:.4s">🎁</span>
+    <span class="balloon-icon" style="--fdur:2.6s;--fdelay:.8s">🎉</span>
+    <span class="balloon-icon" style="--fdur:3.5s;--fdelay:1.2s">🎊</span>
+    <span class="balloon-icon" style="--fdur:3.0s;--fdelay:1.6s">🎈</span>
+    <span class="balloon-icon" style="--fdur:2.9s;--fdelay:2.0s">✨</span>
+  </div>
+
+  <!-- Ticker -->
+  <div class="ticker-wrap">
+    <div class="ticker-track" id="ticker-track"></div>
+  </div>
+</div>
+
+<script>
+/* ───────────────────────────────────────────────
+   STARFIELD GENERATION
+─────────────────────────────────────────────── */
+(function buildStars() {
+  const sf = document.getElementById('starfield');
+  const W = window.innerWidth, H = window.innerHeight;
+
+  for (let i = 0; i < 200; i++) {
+    const el = document.createElement('div');
+    el.className = 'star';
+    const size = Math.random() * 2.5 + .5;
+    const dur  = (Math.random() * 4 + 2).toFixed(1) + 's';
+    const del  = (Math.random() * 6).toFixed(2) + 's';
+    const op   = (Math.random() * .6 + .2).toFixed(2);
+    el.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      width:${size}px; height:${size}px;
+      --dur:${dur}; --delay:${del}; --op:${op};
+    `;
+    sf.appendChild(el);
+  }
+
+  for (let i = 0; i < 40; i++) {
+    const el = document.createElement('div');
+    el.className = 'sparkle-diamond';
+    const colors = ['#c084fc','#a78bfa','#38bdf8','#f0abfc','#fb7185'];
+    const col = colors[Math.floor(Math.random()*colors.length)];
+    const dur = (Math.random()*5+3).toFixed(1)+'s';
+    const del = (Math.random()*8).toFixed(2)+'s';
+    el.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      background:${col};
+      --dur:${dur}; --delay:${del}; --op:.6;
+    `;
+    sf.appendChild(el);
+  }
+})();
+
+/* ───────────────────────────────────────────────
+   CONFETTI ENGINE
+─────────────────────────────────────────────── */
+const canvas = document.getElementById('confetti-canvas');
+const ctx    = canvas.getContext('2d');
+canvas.width  = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+const COLORS = ['#c084fc','#f0abfc','#818cf8','#38bdf8','#fb7185','#fde68a','#a78bfa','#6ee7b7','#f472b6'];
+let confettis = [];
+
+function launchConfetti(x, y, count = 80) {
+  x = x || Math.random() * canvas.width;
+  y = y || -10;
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 4 + 1.5;
+    confettis.push({
+      x: x, y: y,
+      vx: Math.cos(angle) * speed * .7,
+      vy: Math.sin(angle) * speed - 3,
+      r:  Math.random() * 6 + 3,
+      color: COLORS[Math.floor(Math.random()*COLORS.length)],
+      rot: Math.random()*360,
+      rotV: (Math.random()-.5)*12,
+      alpha: 1,
+      shape: Math.random()<.5 ? 'rect' : Math.random()<.5 ? 'circle' : 'star',
+      gravity: .12
+    });
+  }
+}
+
+function drawConfettiStar(x, y, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a  = (i*Math.PI/4);
+    const ra = i%2===0 ? r : r*.4;
+    if (i===0) ctx.moveTo(x+ra*Math.cos(a), y+ra*Math.sin(a));
+    else ctx.lineTo(x+ra*Math.cos(a), y+ra*Math.sin(a));
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+function animateConfetti() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for (let i = confettis.length-1; i >= 0; i--) {
+    const c = confettis[i];
+    c.vy   += c.gravity;
+    c.x    += c.vx;
+    c.y    += c.vy;
+    c.rot  += c.rotV;
+    c.alpha -= .007;
+    if (c.alpha <= 0 || c.y > canvas.height+30) { confettis.splice(i,1); continue; }
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, c.alpha);
+    ctx.fillStyle   = c.color;
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.rot*Math.PI/180);
+    if (c.shape === 'rect')   { ctx.fillRect(-c.r/2, -c.r/4, c.r, c.r/2); }
+    else if (c.shape === 'circle') { ctx.beginPath(); ctx.arc(0,0,c.r/2,0,Math.PI*2); ctx.fill(); }
+    else { drawConfettiStar(0,0,c.r); }
+    ctx.restore();
+  }
+  requestAnimationFrame(animateConfetti);
+}
+animateConfetti();
+
+// Periodic ambient confetti burst
+setInterval(() => { if (Math.random() < .35) launchConfetti(Math.random()*canvas.width, -10, 40); }, 5000);
+
+/* ───────────────────────────────────────────────
+   TICKER
+─────────────────────────────────────────────── */
+(function buildTicker() {
+  const items = [
+    '🎉 Make a wish', '🎈 Celebrate life', '🎁 Gift the joy',
+    '✨ Every day counts', '🥳 Party mode', '🎊 Confetti always',
+    '🌟 Your special day', '🍰 Cake is coming', '💫 Count the stars'
+  ];
+  const track = document.getElementById('ticker-track');
+  const html  = items.map(t=>`<span class="ticker-item"><span>${t.split(' ')[0]}</span> ${t.split(' ').slice(1).join(' ')}</span>`).join('');
+  track.innerHTML = html + html; // duplicate for seamless loop
+})();
+
+/* ───────────────────────────────────────────────
+   COUNTDOWN LOGIC
+─────────────────────────────────────────────── */
+const input   = document.getElementById('bday-input');
+const display = document.getElementById('main-display');
+
+function pad(n) { return String(Math.floor(n)).padStart(2,'0'); }
+
+function getNextBirthday(dateStr) {
+  if (!dateStr) return null;
+  const [,m,d] = dateStr.split('-').map(Number);
+  const now  = new Date();
+  let next   = new Date(now.getFullYear(), m-1, d, 0,0,0,0);
+  if (next <= now) next = new Date(now.getFullYear()+1, m-1, d, 0,0,0,0);
+  return next;
+}
+
+function getMessage(days) {
+  if (days > 300) return "Still a long way... but totally worth the wait! 🌙";
+  if (days > 180) return "Plenty of time to plan something unforgettable! 🌠";
+  if (days > 90)  return "Half the year to go — start dreaming big! 🎪";
+  if (days > 60)  return "Getting closer! Time to start the planning! 🥳";
+  if (days > 30)  return "Just over a month away — excitement is building! 🚀";
+  if (days > 14)  return "Two weeks out! Almost time to party! 🎊";
+  if (days > 7)   return "Less than two weeks! The countdown is very real! 🔥";
+  if (days > 3)   return "So close you can almost taste the cake! 🎂";
+  if (days > 1)   return "Just a couple of days left! Get ready! 🌟";
+  if (days === 1) return "TOMORROW is your magical day! Prepare for magic! ✨";
+  return "Today is a special day... check the calendar! 🎂";
+}
+
+function cardHTML(val, lbl) {
+  return `
+    <div class="time-card">
+      <div class="flip-box">
+        <div class="flip-inner">
+          <div class="corner-dot"></div>
+          <div class="corner-dot"></div>
+          <div class="corner-dot"></div>
+          <div class="corner-dot"></div>
+          <span class="num">${val}</span>
+        </div>
+      </div>
+      <div class="card-label">${lbl}</div>
+    </div>`;
+}
+
+function renderCountdown(diff) {
+  const days  = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins  = Math.floor((diff % 3600000)  / 60000);
+  const secs  = Math.floor((diff % 60000)    / 1000);
+  const pct   = Math.min(100, Math.max(2, ((365-days)/365)*100));
+
+  display.innerHTML = `
+    <div class="cards-row">
+      ${cardHTML(pad(days),  'Days')}
+      ${cardHTML(pad(hours), 'Hours')}
+      ${cardHTML(pad(mins),  'Minutes')}
+      ${cardHTML(pad(secs),  'Seconds')}
+    </div>
+    <div class="progress-section">
+      <div class="prog-labels">
+        <span>Last Birthday</span>
+        <span>${Math.round(pct)}% through the year</span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill" style="width:${pct}%">
+          <div class="prog-dot"></div>
+        </div>
+      </div>
+    </div>
+    <div class="msg-box">
+      <div class="msg-text">${getMessage(days)}</div>
+    </div>`;
+}
+
+function renderCelebration() {
+  display.innerHTML = `
+    <div class="celebration">
+      <span class="cel-big-emoji">🎂</span>
+      <div class="cel-text">Happy Birthday! Today is your magical day! 🎉</div>
+    </div>`;
+  for (let i = 0; i < 4; i++) {
+    setTimeout(() => launchConfetti(Math.random()*canvas.width, canvas.height*.3, 80), i*500);
+  }
+}
+
+function renderEmpty() {
+  display.innerHTML = `<div class="empty-state">← Choose your birthday date above to start the countdown</div>`;
+}
+
+function update() {
+  const ds = input.value;
+  if (!ds) { renderEmpty(); return; }
+  const next = getNextBirthday(ds);
+  if (!next)  { renderEmpty(); return; }
+  const now  = new Date();
+  const diff = next - now;
+  const sameDay = next.getDate()===now.getDate() && next.getMonth()===now.getMonth();
+  if (sameDay || diff <= 0) { renderCelebration(); }
+  else { renderCountdown(diff); }
+}
+
+// Set a default date ~2 months out
+const def = new Date();
+def.setMonth(def.getMonth()+2);
+input.value = def.toISOString().split('T')[0];
+
+input.addEventListener('change', () => {
+  update();
+  launchConfetti(canvas.width*.5, canvas.height*.4, 100);
+});
+
+update();
+setInterval(update, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wireframe Sphere — Three.js</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:           #000000;
+      --surface:      #0d0d0d;
+      --surface2:     #161616;
+      --border:       rgba(255,255,255,0.08);
+      --border-hover: rgba(255,255,255,0.18);
+      --text-primary: #f0f0f0;
+      --text-secondary: #555;
+      --text-accent:  #888;
+      --accent-dim:   rgba(255,255,255,0.1);
+      --mono:         'Space Mono', monospace;
+      --display:      'Syne', sans-serif;
+    }
+
+    html, body { width: 100%; height: 100%; background: var(--bg); color: var(--text-primary); font-family: var(--mono); overflow: hidden; }
+
+    /* ── Layout ── */
+    #app {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      grid-template-rows: 52px 1fr;
+      height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      z-index: 10;
+    }
+    .logo { font-family: var(--display); font-weight: 800; font-size: 14px; letter-spacing: 0.06em; }
+    .logo span { color: var(--text-secondary); font-weight: 400; }
+    .header-right { display: flex; align-items: center; gap: 14px; }
+    .badge { font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-secondary); border: 1px solid var(--border); padding: 3px 9px; border-radius: 100px; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; animation: blink 2s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* ── Canvas ── */
+    #canvas-wrap { position: relative; overflow: hidden; background: #000; cursor: grab; }
+    #canvas-wrap:active { cursor: grabbing; }
+    #canvas-wrap canvas { display: block; width: 100% !important; height: 100% !important; }
+
+    .hud { position: absolute; pointer-events: none; font-size: 9px; letter-spacing: 0.12em; color: rgba(255,255,255,0.18); line-height: 1.8; }
+    .hud-tl { top: 16px; left: 18px; }
+    .hud-tr { top: 16px; right: 18px; text-align: right; }
+    .hud-bl { bottom: 16px; left: 18px; }
+    .hud-br { bottom: 16px; right: 18px; text-align: right; }
+
+    /* Thin cross-reticle */
+    .reticle {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      pointer-events: none; opacity: 0.12;
+    }
+    .reticle::before { content:''; position:absolute; width:24px; height:1px; background:#fff; top:0; left:-12px; }
+    .reticle::after  { content:''; position:absolute; width:1px; height:24px; background:#fff; top:-12px; left:0; }
+
+    /* ── Sidebar ── */
+    aside {
+      border-left: 1px solid var(--border);
+      background: var(--surface);
+      overflow-y: auto;
+      display: flex; flex-direction: column;
+    }
+    aside::-webkit-scrollbar { width: 3px; }
+    aside::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    .section {
+      padding: 18px 18px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-label {
+      font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--text-secondary); margin-bottom: 14px;
+    }
+
+    /* Stats cards */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .stat-card {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 9px 11px;
+    }
+    .stat-name { font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 3px; }
+    .stat-val  { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+
+    /* Controls */
+    .ctrl { margin-bottom: 16px; }
+    .ctrl:last-child { margin-bottom: 0; }
+    .ctrl-head { display: flex; justify-content: space-between; margin-bottom: 7px; }
+    .ctrl-name { font-size: 10px; color: var(--text-accent); letter-spacing: 0.05em; }
+    .ctrl-val  { font-size: 10px; font-weight: 700; color: var(--text-primary); }
+
+    input[type=range] {
+      -webkit-appearance: none; width: 100%; height: 1.5px;
+      background: rgba(255,255,255,0.12); border-radius: 2px; outline: none; cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 11px; height: 11px;
+      background: #fff; border-radius: 50%; cursor: pointer; transition: transform .1s;
+    }
+    input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.35); }
+    input[type=range]::-moz-range-thumb { width:11px;height:11px;background:#fff;border:none;border-radius:50%;cursor:pointer; }
+
+    select {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text-primary); font-family: var(--mono); font-size: 10px;
+      padding: 7px 9px; border-radius: 4px; outline: none; cursor: pointer; appearance: none;
+    }
+    select:hover { border-color: var(--border-hover); }
+
+    /* Toggles */
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .toggle-row:last-child { margin-bottom: 0; }
+    .toggle-label { font-size: 10px; color: var(--text-accent); letter-spacing: 0.05em; }
+    .toggle { position: relative; width: 32px; height: 17px; }
+    .toggle input { opacity:0; width:0; height:0; }
+    .toggle-track {
+      position: absolute; inset: 0; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 17px; cursor: pointer; transition: background .2s;
+    }
+    .toggle-track::before {
+      content:''; position:absolute; width:11px; height:11px;
+      top:2px; left:2px; background:var(--text-secondary); border-radius:50%; transition: transform .2s, background .2s;
+    }
+    .toggle input:checked + .toggle-track { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3); }
+    .toggle input:checked + .toggle-track::before { transform: translateX(15px); background: #fff; }
+
+    /* Color swatches */
+    .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 2px solid transparent; cursor: pointer;
+      transition: transform .15s, border-color .15s;
+    }
+    .swatch:hover { transform: scale(1.2); }
+    .swatch.active { border-color: #fff; }
+
+    /* Buttons */
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .btn {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text-accent); font-family: var(--mono); font-size: 9px;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 9px 6px; border-radius: 4px; cursor: pointer;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    .btn:hover { background: var(--accent-dim); border-color: var(--border-hover); color: var(--text-primary); }
+    .btn.active, .btn.on { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.28); color: #fff; }
+    .btn-wide { grid-column: 1 / -1; }
+
+    /* Footer */
+    .sidebar-footer { margin-top: auto; padding: 14px 18px; border-top: 1px solid var(--border); }
+    .footer-text { font-size: 8px; color: var(--text-secondary); letter-spacing: 0.08em; line-height: 1.9; }
+
+    /* Responsive */
+    @media (max-width: 680px) {
+      #app { grid-template-columns: 1fr; grid-template-rows: 48px 52vh 1fr; }
+      aside { border-left: none; border-top: 1px solid var(--border); }
+      .sidebar-footer { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Header ── -->
+  <header>
+    <div class="logo">SPHERE<span>.GL</span></div>
+    <div class="header-right">
+      <span class="badge">Three.js r128</span>
+      <span class="badge">WebGL</span>
+      <div class="live-dot"></div>
+    </div>
+  </header>
+
+  <!-- ── Canvas ── -->
+  <div id="canvas-wrap">
+    <div class="hud hud-tl">
+      <div>THREE.JS WIREFRAME</div>
+      <div>GEODESIC SPHERE</div>
+    </div>
+    <div class="hud hud-tr" id="hud-fps">60 FPS</div>
+    <div class="hud hud-bl">DRAG TO ORBIT · SCROLL TO ZOOM</div>
+    <div class="hud hud-br">
+      <div id="hud-rot">ROT X:0.00 Y:0.00</div>
+      <div id="hud-verts">VERTS: —</div>
+    </div>
+    <div class="reticle"></div>
+  </div>
+
+  <!-- ── Sidebar ── -->
+  <aside>
+
+    <!-- Stats -->
+    <div class="section">
+      <div class="section-label">Scene Stats</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-name">Vertices</div><div class="stat-val" id="s-verts">—</div></div>
+        <div class="stat-card"><div class="stat-name">Faces</div><div class="stat-val" id="s-faces">—</div></div>
+        <div class="stat-card"><div class="stat-name">FPS</div><div class="stat-val" id="s-fps">60</div></div>
+        <div class="stat-card"><div class="stat-name">Time</div><div class="stat-val" id="s-time">0.0s</div></div>
+      </div>
+    </div>
+
+    <!-- Geometry -->
+    <div class="section">
+      <div class="section-label">Geometry</div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span class="ctrl-name">Mode</span></div>
+        <select id="inp-mode">
+          <option value="sphere">Sphere</option>
+          <option value="icosahedron">Icosahedron</option>
+          <option value="octahedron">Octahedron</option>
+          <option value="torus">Torus</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span class="ctrl-name">Segments</span><span class="ctrl-val" id="v-seg">12</span></div>
+        <input type="range" id="inp-seg" min="3" max="24" step="1" value="12" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span class="ctrl-name">Radius</span><span class="ctrl-val" id="v-rad">1.20</span></div>
+        <input type="range" id="inp-rad" min="0.4" max="2.2" step="0.01" value="1.2" />
+      </div>
+    </div>
+
+    <!-- Deformation -->
+    <div class="section">
+      <div class="section-label">Deformation</div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span class="ctrl-name">Amount</span><span class="ctrl-val" id="v-def">0.30</span></div>
+        <input type="range" id="inp-def" min="0" max="1.5" step="0.01" value="0.3" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span class="ctrl-name">Frequency</span><span class="ctrl-val" id="v-freq">15.0</span></div>
+        <input type="range" id="inp-freq" min="1" max="50" step="0.5" value="15" />
+      </div>
+    </div>
+
+    <!-- Animation -->
+    <div class="section">
+      <div class="section-label">Animation</div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span class="ctrl-name">Speed</span><span class="ctrl-val" id="v-spd">1.0×</span></div>
+        <input type="range" id="inp-spd" min="0" max="6" step="0.1" value="1" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-head"><span class="ctrl-name">Opacity</span><span class="ctrl-val" id="v-opa">0.85</span></div>
+        <input type="range" id="inp-opa" min="0.05" max="1" step="0.01" value="0.85" />
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">Auto Rotate</span>
+        <label class="toggle"><input type="checkbox" id="tog-rot" checked /><span class="toggle-track"></span></label>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">Show Vertices</span>
+        <label class="toggle"><input type="checkbox" id="tog-pts" checked /><span class="toggle-track"></span></label>
+      </div>
+    </div>
+
+    <!-- Color -->
+    <div class="section">
+      <div class="section-label">Color Preset</div>
+      <div class="swatches" id="swatches">
+        <button class="swatch active" data-hex="#ffffff" style="background:#ffffff" title="White"></button>
+        <button class="swatch" data-hex="#60a5fa" style="background:#60a5fa" title="Blue"></button>
+        <button class="swatch" data-hex="#34d399" style="background:#34d399" title="Green"></button>
+        <button class="swatch" data-hex="#f472b6" style="background:#f472b6" title="Pink"></button>
+        <button class="swatch" data-hex="#fbbf24" style="background:#fbbf24" title="Amber"></button>
+        <button class="swatch" data-hex="#a78bfa" style="background:#a78bfa" title="Purple"></button>
+        <button class="swatch" data-hex="#fb923c" style="background:#fb923c" title="Orange"></button>
+        <button class="swatch" data-hex="#e2e8f0" style="background:#e2e8f0" title="Silver"></button>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="section">
+      <div class="section-label">Actions</div>
+      <div class="btn-grid">
+        <button class="btn" id="btn-pause"  onclick="togglePause()">⏸ Pause</button>
+        <button class="btn" onclick="resetCam()">⊕ Reset</button>
+        <button class="btn" onclick="randomize()">⚡ Random</button>
+        <button class="btn" onclick="capture()">↓ Save PNG</button>
+        <button class="btn btn-wide" onclick="toggleFS()">⤢ Fullscreen</button>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="footer-text">
+        SPHERE.GL — Three.js r128 · WebGL 2<br>
+        Drag to orbit · Scroll to zoom<br>
+        Built with pure JavaScript
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<script>
+/* ─────────────────────────────────────────
+   State
+───────────────────────────────────────── */
+const S = {
+  mode: 'sphere', segments: 12, radius: 1.2,
+  deform: 0.3, freq: 15,
+  speed: 1, opacity: 0.85,
+  autoRotate: true, showPts: true,
+  color: 0xffffff,
+  paused: false,
+};
+
+/* ─────────────────────────────────────────
+   Three.js bootstrap
+───────────────────────────────────────── */
+const wrap    = document.getElementById('canvas-wrap');
+const scene   = new THREE.Scene();
+const camera  = new THREE.PerspectiveCamera(55, wrap.clientWidth / wrap.clientHeight, 0.01, 100);
+camera.position.set(0, 0, 3.6);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 1);
+renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+wrap.appendChild(renderer.domElement);
+
+/* ─────────────────────────────────────────
+   Geometry factory
+───────────────────────────────────────── */
+let mesh, ptsMesh, origPos;
+
+function makeGeo() {
+  const { mode, segments: n, radius: r } = S;
+  if (mode === 'icosahedron') return new THREE.IcosahedronGeometry(r, Math.max(1, Math.round(n / 4)));
+  if (mode === 'octahedron')  return new THREE.OctahedronGeometry(r,  Math.max(1, Math.round(n / 4)));
+  if (mode === 'torus')       return new THREE.TorusGeometry(r * 0.75, r * 0.28, n, n * 2);
+  return new THREE.SphereGeometry(r, n, n);
+}
+
+function rebuild() {
+  if (mesh)    { scene.remove(mesh);    mesh.geometry.dispose();    mesh.material.dispose(); }
+  if (ptsMesh) { scene.remove(ptsMesh); ptsMesh.geometry.dispose(); ptsMesh.material.dispose(); }
+
+  const geo  = makeGeo();
+  origPos    = geo.attributes.position.array.slice();
+
+  mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+    color: S.color, wireframe: true, transparent: true, opacity: S.opacity,
+  }));
+  scene.add(mesh);
+
+  const dotGeo = new THREE.BufferGeometry();
+  dotGeo.setAttribute('position', new THREE.Float32BufferAttribute(origPos.slice(), 3));
+  ptsMesh = new THREE.Points(dotGeo, new THREE.PointsMaterial({
+    color: S.color, size: 0.04, transparent: true, opacity: S.opacity,
+  }));
+  ptsMesh.visible = S.showPts;
+  scene.add(ptsMesh);
+
+  const verts = geo.attributes.position.count;
+  const faces  = geo.index ? Math.round(geo.index.count / 3) : Math.round(verts / 3);
+  document.getElementById('s-verts').textContent  = verts;
+  document.getElementById('s-faces').textContent  = faces;
+  document.getElementById('hud-verts').textContent = `VERTS: ${verts}`;
+}
+
+rebuild();
+
+/* ─────────────────────────────────────────
+   Deformation
+───────────────────────────────────────── */
+function deform(t) {
+  if (!mesh || !origPos) return;
+  const pos = mesh.geometry.attributes.position;
+  const arr = pos.array;
+  const { deform: amt, freq } = S;
+  for (let i = 0; i < arr.length; i += 3) {
+    const ox = origPos[i], oy = origPos[i + 1], oz = origPos[i + 2];
+    const len = Math.sqrt(ox * ox + oy * oy + oz * oz) || 1;
+    const w = Math.sin(len * freq + t * 2.4) * amt * 0.18;
+    const k = 1 + w;
+    arr[i] = ox * k;  arr[i+1] = oy * k;  arr[i+2] = oz * k;
+  }
+  pos.needsUpdate = true;
+  // Sync vertex points with deformation
+  if (ptsMesh) {
+    const pa = ptsMesh.geometry.attributes.position.array;
+    for (let i = 0; i < arr.length; i++) pa[i] = arr[i];
+    ptsMesh.geometry.attributes.position.needsUpdate = true;
+  }
+}
+
+/* ─────────────────────────────────────────
+   Orbit (drag + touch + scroll)
+───────────────────────────────────────── */
+let dragging = false, prev = { x: 0, y: 0 }, euler = { x: 0, y: 0 };
+
+renderer.domElement.addEventListener('mousedown',  e => { dragging = true;  prev = { x: e.clientX, y: e.clientY }; });
+window.addEventListener('mouseup',   ()  => { dragging = false; });
+window.addEventListener('mousemove', e  => {
+  if (!dragging) return;
+  euler.y += (e.clientX - prev.x) * 0.007;
+  euler.x += (e.clientY - prev.y) * 0.007;
+  prev = { x: e.clientX, y: e.clientY };
+});
+renderer.domElement.addEventListener('touchstart', e => { dragging = true; prev = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+renderer.domElement.addEventListener('touchmove',  e => {
+  if (!dragging) return;
+  euler.y += (e.touches[0].clientX - prev.x) * 0.007;
+  euler.x += (e.touches[0].clientY - prev.y) * 0.007;
+  prev = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+}, { passive: true });
+renderer.domElement.addEventListener('touchend',   () => { dragging = false; });
+renderer.domElement.addEventListener('wheel', e => {
+  camera.position.z = Math.max(1.0, Math.min(9, camera.position.z + e.deltaY * 0.005));
+}, { passive: true });
+
+/* ─────────────────────────────────────────
+   Render loop
+───────────────────────────────────────── */
+let time = 0, elapsed = 0, lastNow = performance.now();
+const fpsBuf = [];
+
+function tick() {
+  requestAnimationFrame(tick);
+  if (S.paused) return;
+
+  const now = performance.now();
+  const dt  = Math.min((now - lastNow) / 1000, 0.05);
+  lastNow   = now;
+  elapsed  += dt;
+  time     += dt * S.speed;
+
+  // FPS
+  fpsBuf.push(1 / dt);
+  if (fpsBuf.length > 40) fpsBuf.shift();
+  if (fpsBuf.length % 12 === 0) {
+    const fps = Math.round(fpsBuf.reduce((a, b) => a + b) / fpsBuf.length);
+    document.getElementById('s-fps').textContent  = fps;
+    document.getElementById('hud-fps').textContent = fps + ' FPS';
+  }
+
+  document.getElementById('s-time').textContent = elapsed.toFixed(1) + 's';
+
+  // Auto rotate
+  if (S.autoRotate && !dragging) {
+    euler.y += 0.004 * S.speed;
+    euler.x += 0.0012 * S.speed;
+  }
+
+  if (mesh) {
+    mesh.rotation.x = euler.x;
+    mesh.rotation.y = euler.y;
+    if (ptsMesh) { ptsMesh.rotation.x = euler.x; ptsMesh.rotation.y = euler.y; }
+    document.getElementById('hud-rot').textContent =
+      `ROT X:${euler.x.toFixed(2)} Y:${euler.y.toFixed(2)}`;
+  }
+
+  deform(time);
+  renderer.render(scene, camera);
+}
+
+tick();
+
+/* ─────────────────────────────────────────
+   Resize
+───────────────────────────────────────── */
+window.addEventListener('resize', () => {
+  camera.aspect = wrap.clientWidth / wrap.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+});
+
+/* ─────────────────────────────────────────
+   Controls wiring
+───────────────────────────────────────── */
+function bind(inputId, valId, key, fmt, needRebuild) {
+  const el = document.getElementById(inputId);
+  const vd = document.getElementById(valId);
+  el.addEventListener('input', () => {
+    S[key] = parseFloat(el.value);
+    vd.textContent = fmt(S[key]);
+    if (needRebuild) { rebuild(); return; }
+    // Live-apply without rebuild
+    if (key === 'opacity') {
+      if (mesh)    mesh.material.opacity    = S.opacity;
+      if (ptsMesh) ptsMesh.material.opacity = S.opacity;
+    }
+  });
+}
+
+bind('inp-seg',  'v-seg',  'segments', v => v,              true);
+bind('inp-rad',  'v-rad',  'radius',   v => v.toFixed(2),   true);
+bind('inp-def',  'v-def',  'deform',   v => v.toFixed(2),   false);
+bind('inp-freq', 'v-freq', 'freq',     v => v.toFixed(1),   false);
+bind('inp-spd',  'v-spd',  'speed',    v => v.toFixed(1) + '×', false);
+bind('inp-opa',  'v-opa',  'opacity',  v => v.toFixed(2),   false);
+
+document.getElementById('inp-mode').addEventListener('change', e => { S.mode = e.target.value; rebuild(); });
+document.getElementById('tog-rot').addEventListener('change',  e => { S.autoRotate = e.target.checked; });
+document.getElementById('tog-pts').addEventListener('change',  e => {
+  S.showPts = e.target.checked;
+  if (ptsMesh) ptsMesh.visible = S.showPts;
+});
+
+// Color swatches
+document.querySelectorAll('.swatch').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.swatch').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    S.color = parseInt(btn.dataset.hex.replace('#', ''), 16);
+    if (mesh)    mesh.material.color.setHex(S.color);
+    if (ptsMesh) ptsMesh.material.color.setHex(S.color);
+  });
+});
+
+/* ─────────────────────────────────────────
+   Actions
+───────────────────────────────────────── */
+function togglePause() {
+  S.paused = !S.paused;
+  lastNow  = performance.now();
+  const btn = document.getElementById('btn-pause');
+  btn.textContent = S.paused ? '▶ Play' : '⏸ Pause';
+  btn.classList.toggle('on', S.paused);
+}
+
+function resetCam() {
+  camera.position.set(0, 0, 3.6);
+  euler = { x: 0, y: 0 };
+}
+
+function randomize() {
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  S.deform   = parseFloat(rnd(0, 1.2).toFixed(2));
+  S.freq     = parseFloat(rnd(2, 45).toFixed(1));
+  S.speed    = parseFloat(rnd(0.3, 4).toFixed(1));
+  S.segments = 3 + Math.floor(Math.random() * 20);
+
+  document.getElementById('inp-def').value  = S.deform;
+  document.getElementById('inp-freq').value = S.freq;
+  document.getElementById('inp-spd').value  = S.speed;
+  document.getElementById('inp-seg').value  = S.segments;
+  document.getElementById('v-def').textContent  = S.deform.toFixed(2);
+  document.getElementById('v-freq').textContent = S.freq.toFixed(1);
+  document.getElementById('v-spd').textContent  = S.speed.toFixed(1) + '×';
+  document.getElementById('v-seg').textContent  = S.segments;
+
+  rebuild();
+}
+
+function capture() {
+  renderer.render(scene, camera);
+  const a = document.createElement('a');
+  a.download = 'sphere_' + Date.now() + '.png';
+  a.href     = renderer.domElement.toDataURL('image/png');
+  a.click();
+}
+
+function toggleFS() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+</script>
+</body>
+</html>

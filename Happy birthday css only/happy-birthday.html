@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel+Decorative:wght@400;700&family=Josefin+Sans:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════════
+   ROOT TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --rose:    #ff4d8d;
+  --gold:    #ffd700;
+  --amber:   #ff8c42;
+  --lilac:   #d4aaff;
+  --teal:    #00e5ff;
+  --cream:   #fff8ee;
+  --bg:      #04010d;
+  --bg2:     #080216;
+}
+
+/* ═══════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: 'Josefin Sans', sans-serif;
+}
+
+/* ═══════════════════════════════════════════
+   DEEP SPACE BACKGROUND
+═══════════════════════════════════════════ */
+.bg-space {
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 15% 20%, #1a003a55 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 85% 75%, #00162e44 0%, transparent 60%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, #0d0024 0%, var(--bg) 100%);
+}
+
+/* ═══════════════════════════════════════════
+   STAR FIELD  (pure CSS — nth-child grid)
+═══════════════════════════════════════════ */
+.stars {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  /* 3 layers of star noise via box-shadow on a 1px element */
+  overflow: hidden;
+}
+.stars::before,
+.stars::after,
+.stars-mid {
+  content: '';
+  position: absolute; top: 0; left: 0;
+  width: 1px; height: 1px;
+  border-radius: 50%;
+}
+.stars::before {
+  box-shadow:
+    44px 12px 0 #fff9, 120px 88px 0 #fff7, 200px 33px 0 #fffa, 310px 200px 0 #fff8,
+    450px 55px 0 #fff6, 560px 140px 0 #fffa, 680px 20px 0 #fff8, 740px 300px 0 #fff9,
+    810px 90px 0 #fff7, 900px 250px 0 #fffa, 980px 15px 0 #fff8, 1050px 180px 0 #fff9,
+    1130px 340px 0 #fff6, 1220px 70px 0 #fffa, 1310px 210px 0 #fff8, 1400px 130px 0 #fff7,
+    1480px 380px 0 #fff9, 80px 420px 0 #fff8, 180px 500px 0 #fff6, 260px 360px 0 #fffa,
+    370px 480px 0 #fff9, 490px 320px 0 #fff7, 620px 440px 0 #fff8, 700px 570px 0 #fff6,
+    790px 410px 0 #fffa, 870px 550px 0 #fff9, 960px 390px 0 #fff7, 1100px 510px 0 #fff8,
+    1200px 460px 0 #fff6, 1350px 580px 0 #fff9, 30px 620px 0 #fff8, 150px 700px 0 #fffa,
+    290px 650px 0 #fff7, 410px 720px 0 #fff9, 540px 680px 0 #fff8, 650px 760px 0 #fff6,
+    780px 640px 0 #fffa, 890px 710px 0 #fff7, 1010px 790px 0 #fff8, 1120px 660px 0 #fff9,
+    1260px 730px 0 #fff6, 1380px 800px 0 #fffa, 70px 850px 0 #fff9, 200px 920px 0 #fff8,
+    330px 880px 0 #fff7, 460px 950px 0 #fffa, 590px 830px 0 #fff8, 720px 900px 0 #fff6,
+    840px 970px 0 #fff9, 950px 860px 0 #fff7;
+  animation: twinkle-a 4s ease-in-out infinite alternate;
+}
+.stars::after {
+  box-shadow:
+    60px 160px 0 1.5px #fff6, 155px 260px 0 1.5px #fff8, 240px 140px 0 1.5px #fff7,
+    350px 300px 0 1px #fff9, 480px 190px 0 1.5px #fff6, 590px 370px 0 1px #fff8,
+    710px 110px 0 1.5px #fff7, 800px 450px 0 1px #fff9, 920px 230px 0 1.5px #fff6,
+    1030px 360px 0 1px #fff8, 1140px 120px 0 1.5px #fff9, 1250px 420px 0 1px #fff6,
+    1360px 280px 0 1.5px #fff7, 40px 530px 0 1px #fff8, 170px 600px 0 1.5px #fff9,
+    300px 560px 0 1px #fff6, 430px 670px 0 1.5px #fff8, 560px 520px 0 1px #fff7,
+    680px 640px 0 1.5px #fff9, 800px 590px 0 1px #fff6, 930px 750px 0 1.5px #fff8,
+    1060px 620px 0 1px #fff7, 1180px 700px 0 1.5px #fff9, 1300px 550px 0 1px #fff6,
+    90px 780px 0 1.5px #fff8, 220px 850px 0 1px #fff9, 360px 910px 0 1.5px #fff7,
+    500px 780px 0 1px #fff6, 630px 860px 0 1.5px #fff8, 760px 940px 0 1px #fff9;
+  animation: twinkle-b 6s ease-in-out infinite alternate;
+  animation-delay: -2s;
+}
+@keyframes twinkle-a { 0%{opacity:.3} 50%{opacity:.9} 100%{opacity:.5} }
+@keyframes twinkle-b { 0%{opacity:.5} 50%{opacity:.2} 100%{opacity:.8} }
+
+/* ═══════════════════════════════════════════
+   AURORA GLOW SWEEPS
+═══════════════════════════════════════════ */
+.aurora {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+}
+.aurora-band {
+  position: absolute; border-radius: 50%;
+  width: 220%; height: 55%;
+  filter: blur(90px);
+  opacity: .06;
+  animation: aurora-drift var(--t) ease-in-out infinite alternate;
+}
+.aurora-band:nth-child(1){background:var(--rose);   top:-10%; left:-40%; --t:9s;}
+.aurora-band:nth-child(2){background:var(--lilac);  top: 20%; left: 5%;  --t:13s; animation-delay:-4s; opacity:.05;}
+.aurora-band:nth-child(3){background:var(--teal);   top: 50%; left:-20%; --t:11s; animation-delay:-7s; opacity:.05;}
+.aurora-band:nth-child(4){background:var(--gold);   top: 70%; left: 30%; --t:8s;  animation-delay:-2s; opacity:.04;}
+@keyframes aurora-drift {
+  from{transform:translateX(0) rotate(-6deg) scaleY(1);}
+  to  {transform:translateX(10%) rotate(6deg) scaleY(1.15);}
+}
+
+/* ═══════════════════════════════════════════
+   CONFETTI  (pure CSS animation-delay stagger)
+═══════════════════════════════════════════ */
+.confetti {
+  position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden;
+}
+.cf {
+  position: absolute; top: -30px;
+  width: var(--w); height: var(--h);
+  background: var(--c); border-radius: var(--r);
+  opacity: 0;
+  animation: cf-fall var(--d) linear var(--del) infinite;
+}
+@keyframes cf-fall {
+  0%  {opacity:0; transform:translateY(0)          rotate(0deg)   translateX(0);}
+  8%  {opacity:1;}
+  85% {opacity:.9;}
+  100%{opacity:0; transform:translateY(105vh)       rotate(810deg) translateX(var(--dx));}
+}
+
+/* 50 hand-crafted confetti pieces */
+.cf:nth-child(1) {left:2%;   --w:6px;  --h:12px; --c:#ff4d8d; --r:2px; --d:4.2s; --del:0s;    --dx:30px;}
+.cf:nth-child(2) {left:6%;   --w:8px;  --h:8px;  --c:#ffd700; --r:50%; --d:5.1s; --del:-.8s;  --dx:-20px;}
+.cf:nth-child(3) {left:10%;  --w:5px;  --h:14px; --c:#00e5ff; --r:2px; --d:3.8s; --del:-1.5s; --dx:50px;}
+.cf:nth-child(4) {left:14%;  --w:7px;  --h:7px;  --c:#d4aaff; --r:50%; --d:4.6s; --del:-.3s;  --dx:-35px;}
+.cf:nth-child(5) {left:18%;  --w:9px;  --h:5px;  --c:#ff8c42; --r:2px; --d:5.5s; --del:-2.1s; --dx:20px;}
+.cf:nth-child(6) {left:22%;  --w:6px;  --h:10px; --c:#ffffff; --r:2px; --d:4.0s; --del:-.6s;  --dx:-45px;}
+.cf:nth-child(7) {left:26%;  --w:8px;  --h:8px;  --c:#ff4d8d; --r:50%; --d:6.2s; --del:-3.0s; --dx:60px;}
+.cf:nth-child(8) {left:30%;  --w:5px;  --h:13px; --c:#ffd700; --r:2px; --d:3.5s; --del:-.9s;  --dx:-15px;}
+.cf:nth-child(9) {left:34%;  --w:7px;  --h:7px;  --c:#00e5ff; --r:50%; --d:5.8s; --del:-1.8s; --dx:40px;}
+.cf:nth-child(10){left:38%;  --w:10px; --h:6px;  --c:#d4aaff; --r:2px; --d:4.4s; --del:-.4s;  --dx:-55px;}
+.cf:nth-child(11){left:42%;  --w:6px;  --h:11px; --c:#ff8c42; --r:2px; --d:5.0s; --del:-2.5s; --dx:25px;}
+.cf:nth-child(12){left:46%;  --w:8px;  --h:8px;  --c:#ffffff; --r:50%; --d:3.7s; --del:-.7s;  --dx:-30px;}
+.cf:nth-child(13){left:50%;  --w:5px;  --h:15px; --c:#ff4d8d; --r:2px; --d:6.5s; --del:-3.5s; --dx:65px;}
+.cf:nth-child(14){left:54%;  --w:9px;  --h:6px;  --c:#ffd700; --r:2px; --d:4.1s; --del:-1.0s; --dx:-40px;}
+.cf:nth-child(15){left:58%;  --w:7px;  --h:7px;  --c:#00e5ff; --r:50%; --d:5.3s; --del:-.2s;  --dx:35px;}
+.cf:nth-child(16){left:62%;  --w:6px;  --h:12px; --c:#d4aaff; --r:2px; --d:4.8s; --del:-2.8s; --dx:-50px;}
+.cf:nth-child(17){left:66%;  --w:8px;  --h:8px;  --c:#ff8c42; --r:50%; --d:3.9s; --del:-.5s;  --dx:20px;}
+.cf:nth-child(18){left:70%;  --w:5px;  --h:10px; --c:#ffffff; --r:2px; --d:5.7s; --del:-1.3s; --dx:-25px;}
+.cf:nth-child(19){left:74%;  --w:9px;  --h:5px;  --c:#ff4d8d; --r:2px; --d:4.3s; --del:-.1s;  --dx:55px;}
+.cf:nth-child(20){left:78%;  --w:7px;  --h:7px;  --c:#ffd700; --r:50%; --d:6.0s; --del:-3.2s; --dx:-60px;}
+.cf:nth-child(21){left:82%;  --w:6px;  --h:13px; --c:#00e5ff; --r:2px; --d:3.6s; --del:-.8s;  --dx:30px;}
+.cf:nth-child(22){left:86%;  --w:8px;  --h:8px;  --c:#d4aaff; --r:50%; --d:5.2s; --del:-2.0s; --dx:-20px;}
+.cf:nth-child(23){left:90%;  --w:10px; --h:6px;  --c:#ff8c42; --r:2px; --d:4.7s; --del:-.4s;  --dx:45px;}
+.cf:nth-child(24){left:94%;  --w:6px;  --h:11px; --c:#ffffff; --r:2px; --d:5.9s; --del:-1.6s; --dx:-35px;}
+.cf:nth-child(25){left:98%;  --w:8px;  --h:8px;  --c:#ff4d8d; --r:50%; --d:4.5s; --del:-.9s;  --dx:25px;}
+.cf:nth-child(26){left:4%;   --w:5px;  --h:14px; --c:#ffd700; --r:2px; --d:6.8s; --del:-4.0s; --dx:-45px;}
+.cf:nth-child(27){left:8%;   --w:7px;  --h:7px;  --c:#00e5ff; --r:50%; --d:3.4s; --del:-.6s;  --dx:70px;}
+.cf:nth-child(28){left:12%;  --w:9px;  --h:5px;  --c:#d4aaff; --r:2px; --d:5.6s; --del:-2.3s; --dx:-15px;}
+.cf:nth-child(29){left:16%;  --w:6px;  --h:12px; --c:#ff8c42; --r:2px; --d:4.9s; --del:-.3s;  --dx:40px;}
+.cf:nth-child(30){left:20%;  --w:8px;  --h:8px;  --c:#ffffff; --r:50%; --d:3.3s; --del:-1.1s; --dx:-55px;}
+.cf:nth-child(31){left:24%;  --w:5px;  --h:16px; --c:#ff4d8d; --r:2px; --d:7.0s; --del:-4.5s; --dx:80px;}
+.cf:nth-child(32){left:28%;  --w:9px;  --h:6px;  --c:#ffd700; --r:2px; --d:4.0s; --del:-.7s;  --dx:-30px;}
+.cf:nth-child(33){left:32%;  --w:7px;  --h:7px;  --c:#00e5ff; --r:50%; --d:5.4s; --del:-2.6s; --dx:50px;}
+.cf:nth-child(34){left:36%;  --w:6px;  --h:11px; --c:#d4aaff; --r:2px; --d:3.8s; --del:-.2s;  --dx:-40px;}
+.cf:nth-child(35){left:40%;  --w:8px;  --h:8px;  --c:#ff8c42; --r:50%; --d:6.1s; --del:-3.3s; --dx:35px;}
+.cf:nth-child(36){left:44%;  --w:5px;  --h:13px; --c:#ffffff; --r:2px; --d:4.2s; --del:-.5s;  --dx:-20px;}
+.cf:nth-child(37){left:48%;  --w:10px; --h:5px;  --c:#ff4d8d; --r:2px; --d:5.0s; --del:-1.9s; --dx:60px;}
+.cf:nth-child(38){left:52%;  --w:7px;  --h:7px;  --c:#ffd700; --r:50%; --d:3.7s; --del:-.8s;  --dx:-45px;}
+.cf:nth-child(39){left:56%;  --w:6px;  --h:12px; --c:#00e5ff; --r:2px; --d:6.4s; --del:-3.8s; --dx:25px;}
+.cf:nth-child(40){left:60%;  --w:8px;  --h:8px;  --c:#d4aaff; --r:50%; --d:4.6s; --del:-.1s;  --dx:-35px;}
+.cf:nth-child(41){left:64%;  --w:9px;  --h:6px;  --c:#ff8c42; --r:2px; --d:5.8s; --del:-2.2s; --dx:55px;}
+.cf:nth-child(42){left:68%;  --w:5px;  --h:14px; --c:#ffffff; --r:2px; --d:4.3s; --del:-.6s;  --dx:-25px;}
+.cf:nth-child(43){left:72%;  --w:7px;  --h:7px;  --c:#ff4d8d; --r:50%; --d:3.5s; --del:-1.4s; --dx:40px;}
+.cf:nth-child(44){left:76%;  --w:6px;  --h:10px; --c:#ffd700; --r:2px; --d:6.7s; --del:-4.2s; --dx:-50px;}
+.cf:nth-child(45){left:80%;  --w:8px;  --h:8px;  --c:#00e5ff; --r:50%; --d:4.1s; --del:-.4s;  --dx:30px;}
+.cf:nth-child(46){left:84%;  --w:5px;  --h:15px; --c:#d4aaff; --r:2px; --d:5.5s; --del:-2.9s; --dx:-60px;}
+.cf:nth-child(47){left:88%;  --w:9px;  --h:5px;  --c:#ff8c42; --r:2px; --d:3.9s; --del:-.7s;  --dx:45px;}
+.cf:nth-child(48){left:92%;  --w:7px;  --h:7px;  --c:#ffffff; --r:50%; --d:5.1s; --del:-1.7s; --dx:-15px;}
+.cf:nth-child(49){left:96%;  --w:6px;  --h:12px; --c:#ff4d8d; --r:2px; --d:4.8s; --del:-.3s;  --dx:70px;}
+.cf:nth-child(50){left:50%;  --w:8px;  --h:8px;  --c:#ffd700; --r:50%; --d:6.3s; --del:-3.6s; --dx:-40px;}
+
+/* ═══════════════════════════════════════════
+   SHOOTING STARS
+═══════════════════════════════════════════ */
+.shoot-wrap { position:fixed; inset:0; z-index:2; pointer-events:none; overflow:hidden; }
+.shoot {
+  position: absolute; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255,255,255,0), #fff 60%, rgba(255,255,255,0));
+  opacity: 0;
+  animation: shoot-fly var(--sd) ease-in-out var(--sde) infinite;
+  transform: rotate(var(--sr));
+  transform-origin: left center;
+}
+.shoot:nth-child(1){width:180px; top:8%;  left:-15%; --sr:-12deg; --sd:6s; --sde:0s;}
+.shoot:nth-child(2){width:110px; top:22%; left:-15%; --sr:-8deg;  --sd:9s; --sde:-3s;}
+.shoot:nth-child(3){width:140px; top:55%; left:-15%; --sr:-15deg; --sd:7s; --sde:-5s;}
+.shoot:nth-child(4){width:90px;  top:72%; left:-15%; --sr:-6deg;  --sd:11s;--sde:-8s;}
+@keyframes shoot-fly {
+  0%  {opacity:0; transform:translateX(0)     rotate(var(--sr));}
+  5%  {opacity:1;}
+  80% {opacity:.6;}
+  100%{opacity:0; transform:translateX(130vw) rotate(var(--sr));}
+}
+
+/* ═══════════════════════════════════════════
+   FLOATING LIGHT ORBS
+═══════════════════════════════════════════ */
+.orbs { position:fixed; inset:0; z-index:1; pointer-events:none; }
+.orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(var(--blur));
+  opacity: var(--op);
+  animation: orb-drift var(--t) ease-in-out infinite alternate var(--td);
+}
+.orb:nth-child(1){width:300px;height:300px;top:5%;  left:5%;  background:radial-gradient(circle,var(--rose)   0%,transparent 70%);--blur:60px;--op:.12;--t:10s;--td:0s;}
+.orb:nth-child(2){width:250px;height:250px;top:60%; left:70%; background:radial-gradient(circle,var(--lilac)  0%,transparent 70%);--blur:50px;--op:.10;--t:14s;--td:-5s;}
+.orb:nth-child(3){width:200px;height:200px;top:30%; left:80%; background:radial-gradient(circle,var(--teal)   0%,transparent 70%);--blur:45px;--op:.09;--t:9s; --td:-3s;}
+.orb:nth-child(4){width:350px;height:350px;top:70%; left:5%;  background:radial-gradient(circle,var(--gold)   0%,transparent 70%);--blur:70px;--op:.08;--t:12s;--td:-7s;}
+.orb:nth-child(5){width:180px;height:180px;top:15%; left:45%; background:radial-gradient(circle,var(--amber)  0%,transparent 70%);--blur:40px;--op:.08;--t:8s; --td:-2s;}
+@keyframes orb-drift {
+  from{transform:translate(0,0) scale(1);}
+  to  {transform:translate(var(--dx,30px),var(--dy,20px)) scale(1.1);}
+}
+.orb:nth-child(1){--dx:40px;  --dy:-30px;}
+.orb:nth-child(2){--dx:-50px; --dy:20px;}
+.orb:nth-child(3){--dx:20px;  --dy:40px;}
+.orb:nth-child(4){--dx:-30px; --dy:-40px;}
+.orb:nth-child(5){--dx:60px;  --dy:30px;}
+
+/* ═══════════════════════════════════════════
+   SPARKLE GLYPHS  (corners + sides)
+═══════════════════════════════════════════ */
+.sparkle {
+  position: fixed; z-index: 3; pointer-events: none;
+  font-size: var(--fs,1.4rem);
+  color: var(--sc);
+  opacity: 0;
+  filter: drop-shadow(0 0 8px currentColor);
+  animation: sparkle-pop var(--sp) ease-in-out infinite var(--spp);
+}
+@keyframes sparkle-pop {
+  0%,100%{opacity:0; transform:scale(.4) rotate(0deg);}
+  30%,70%{opacity:.9; transform:scale(1) rotate(25deg);}
+}
+.sparkle.s1{top:24px;   left:24px;   --sc:var(--gold);  --sp:3.5s;--spp:0s;}
+.sparkle.s2{top:24px;   right:24px;  --sc:var(--rose);  --sp:4.0s;--spp:-.8s;}
+.sparkle.s3{bottom:40px;left:24px;   --sc:var(--teal);  --sp:3.2s;--spp:-1.8s;}
+.sparkle.s4{bottom:40px;right:24px;  --sc:var(--lilac); --sp:4.5s;--spp:-.4s;}
+.sparkle.s5{top:50%;    left:16px;transform:translateY(-50%);--sc:var(--amber);--sp:3.8s;--spp:-2.2s;--fs:1rem;}
+.sparkle.s6{top:50%;    right:16px;transform:translateY(-50%);--sc:var(--gold);--sp:5.0s;--spp:-3.0s;--fs:1rem;}
+.sparkle.s7{top:30%;    left:60px;   --sc:var(--rose);  --sp:2.8s;--spp:-1.2s;--fs:.8rem;}
+.sparkle.s8{top:70%;    right:60px;  --sc:var(--teal);  --sp:3.6s;--spp:-2.5s;--fs:.8rem;}
+
+/* ═══════════════════════════════════════════
+   SCENE WRAPPER
+═══════════════════════════════════════════ */
+.scene {
+  position: relative; z-index: 4;
+  width: 100vw; height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0;
+}
+
+/* ═══════════════════════════════════════════
+   TITLE  "HAPPY"
+═══════════════════════════════════════════ */
+.title-happy {
+  font-family: 'Cinzel Decorative', cursive;
+  font-size: clamp(.9rem, 3.5vw, 2.4rem);
+  font-weight: 400;
+  letter-spacing: .35em;
+  color: transparent;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--amber) 40%, var(--rose) 75%, var(--lilac) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  background-size: 250%;
+  animation: title-in 1.1s cubic-bezier(.23,1,.32,1) .2s both,
+             shimmer-move 4s linear 1.3s infinite;
+}
+@keyframes title-in {
+  from{opacity:0; transform:translateY(-28px) scale(.85);}
+  to  {opacity:1; transform:translateY(0) scale(1);}
+}
+@keyframes shimmer-move { to{background-position:250% 50%;} }
+
+/* ═══════════════════════════════════════════
+   RING + CAKE  CONTAINER
+═══════════════════════════════════════════ */
+.ring-scene {
+  position: relative;
+  width:  clamp(240px, 42vw, 360px);
+  height: clamp(240px, 42vw, 360px);
+  margin: 14px 0 10px;
+  flex-shrink: 0;
+  animation: title-in 1.3s cubic-bezier(.23,1,.32,1) .4s both;
+}
+
+/* Spinning conic rings */
+.ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 1.5px solid transparent;
+}
+.ring-a {
+  background: linear-gradient(var(--bg),var(--bg)) padding-box,
+              conic-gradient(from 0deg, var(--rose), var(--lilac), var(--teal), var(--gold), var(--rose)) border-box;
+  animation: ring-spin 9s linear infinite;
+}
+.ring-b {
+  inset: 16px; border-width: 1px; opacity: .65;
+  background: linear-gradient(var(--bg),var(--bg)) padding-box,
+              conic-gradient(from 180deg, var(--teal), var(--rose), var(--gold), var(--lilac), var(--teal)) border-box;
+  animation: ring-spin 6s linear infinite reverse;
+}
+.ring-c {
+  inset: 30px; border-width: .75px; opacity: .4;
+  background: linear-gradient(var(--bg),var(--bg)) padding-box,
+              conic-gradient(from 90deg, var(--gold), var(--amber), var(--rose), var(--gold)) border-box;
+  animation: ring-spin 15s linear infinite;
+}
+.ring-d {
+  inset: 46px; border-width: .5px; opacity: .25;
+  background: linear-gradient(var(--bg),var(--bg)) padding-box,
+              conic-gradient(from 270deg, var(--lilac), var(--teal), var(--lilac)) border-box;
+  animation: ring-spin 20s linear infinite reverse;
+}
+@keyframes ring-spin { to{transform:rotate(360deg);} }
+
+/* Pulsing glow halos */
+.halo {
+  position: absolute; border-radius: 50%;
+  border: 1px solid var(--hc);
+  opacity: 0;
+  animation: halo-pulse 2.5s ease-in-out infinite var(--hd);
+}
+.halo:nth-child(1){inset:-16px;--hc:var(--rose);  --hd:0s;}
+.halo:nth-child(2){inset:-30px;--hc:var(--teal);  --hd:.6s;}
+.halo:nth-child(3){inset:-44px;--hc:var(--gold);  --hd:1.2s;}
+.halo:nth-child(4){inset:-58px;--hc:var(--lilac); --hd:1.8s;}
+@keyframes halo-pulse {
+  0%,100%{opacity:0; transform:scale(.94);}
+  50%    {opacity:.18;transform:scale(1.04);}
+}
+
+/* ═══════════════════════════════════════════
+   CAKE
+═══════════════════════════════════════════ */
+.cake-center {
+  position: absolute; top:50%; left:50%;
+  transform: translate(-50%,-55%);
+  display: flex; flex-direction: column; align-items: center;
+  animation: cake-enter .9s cubic-bezier(.34,1.56,.64,1) .9s both;
+}
+@keyframes cake-enter {
+  from{opacity:0; transform:translate(-50%,-55%) scale(.25);}
+  to  {opacity:1; transform:translate(-50%,-55%) scale(1);}
+}
+
+/* Candles */
+.candles {
+  display: flex; gap: 8px; align-items: flex-end;
+  margin-bottom: 1px; position: relative; z-index: 5;
+}
+.candle { display:flex; flex-direction:column; align-items:center; }
+
+.flame-col { position:relative; width:14px; height:26px; margin-bottom:1px; }
+.f-outer {
+  position:absolute; bottom:0; left:50%;
+  transform:translateX(-50%);
+  width:13px; height:22px;
+  border-radius:55% 55% 22% 22%;
+  background:var(--fc);
+  box-shadow: 0 0 10px 3px var(--fc);
+  animation: flick var(--fd) ease-in-out infinite alternate;
+}
+.f-inner {
+  position:absolute; bottom:3px; left:50%;
+  transform:translateX(-50%);
+  width:6px; height:11px;
+  border-radius:50% 50% 22% 22%;
+  background:rgba(255,255,255,.92);
+  animation: flick var(--fd) ease-in-out infinite alternate-reverse;
+  animation-delay:var(--fdd);
+}
+@keyframes flick {
+  0%  {transform:translateX(-50%) scaleX(1)   scaleY(1)   rotate(-4deg);}
+  30% {transform:translateX(-50%) scaleX(.88) scaleY(1.12) rotate(3deg);}
+  60% {transform:translateX(-50%) scaleX(1.1) scaleY(.9)  rotate(-2deg);}
+  100%{transform:translateX(-50%) scaleX(.95) scaleY(1.06) rotate(4deg);}
+}
+.wick { width:1.5px; height:6px; background:#2a1a00; margin:0 auto; }
+.stick {
+  width:13px; border-radius:3px 3px 0 0;
+  background:linear-gradient(90deg,var(--cs),var(--ce));
+  box-shadow:0 0 8px var(--cs);
+  position:relative; overflow:hidden;
+}
+.stick::after {
+  content:'';
+  position:absolute; inset:0;
+  background:linear-gradient(90deg,rgba(255,255,255,.22) 0%,transparent 50%,rgba(0,0,0,.15) 100%);
+}
+
+/* Individual candles */
+.c1{--fc:#ff8c42;--cs:#ff4d8d;--ce:#ff8c42;--fd:.36s;--fdd:-.05s;} .c1 .stick{height:44px;}
+.c2{--fc:#ffd700;--cs:#ffd700;--ce:#ff4d8d;--fd:.42s;--fdd:-.12s;} .c2 .stick{height:54px;}
+.c3{--fc:#00e5ff;--cs:#00e5ff;--ce:#d4aaff;--fd:.31s;--fdd:-.08s;} .c3 .stick{height:40px;}
+.c4{--fc:#d4aaff;--cs:#d4aaff;--ce:#ff4d8d;--fd:.48s;--fdd:-.18s;} .c4 .stick{height:58px;}
+.c5{--fc:#ff4d8d;--cs:#ff8c42;--ce:#ffd700;--fd:.38s;--fdd:-.02s;} .c5 .stick{height:46px;}
+
+/* Tiers */
+.tier {
+  position:relative; overflow:hidden; border-radius:5px 5px 3px 3px;
+}
+.t3{width:78px;  height:34px;}
+.t2{width:112px; height:40px;}
+.t1{width:146px; height:48px;}
+
+.tier-bg {position:absolute;inset:0;border-radius:inherit;}
+.tier-shine{
+  position:absolute; top:5px; left:10%; right:10%;
+  height:10px; border-radius:50%;
+  background:rgba(255,255,255,.18);
+}
+.tier-band {
+  position:absolute; width:100%; height:6px; opacity:.55;
+  animation:band-slide 3.5s linear infinite;
+}
+@keyframes band-slide{from{transform:translateX(-100%);}to{transform:translateX(100%);}}
+
+/* Tier specific */
+.t3 .tier-bg{background:linear-gradient(180deg,#cc44ff,#7b1fa2);}
+.t2 .tier-bg{background:linear-gradient(180deg,#ff5f9e,#c2185b);}
+.t1 .tier-bg{background:linear-gradient(180deg,#ff8a55,#d84315);}
+.t2 .tier-band{background:var(--gold);top:15px;}
+.t1 .tier-band{background:var(--rose);top:12px;}
+.t1 .tier-band.b2{background:var(--teal);top:28px;animation-delay:-1.8s;}
+
+/* Frosting drips */
+.drips {display:flex; overflow:visible; position:relative; z-index:3;}
+.drip {
+  border-radius:0 0 50% 50%;
+  margin-top:-3px;
+  background:var(--dc);
+  height:var(--dh);
+  animation:drip-bob 3.2s ease-in-out infinite var(--ddd);
+}
+@keyframes drip-bob{
+  0%,100%{height:var(--dh);}
+  50%    {height:calc(var(--dh) + 5px);}
+}
+/* drips for tier 3 (6 drops × 13px) */
+.drips.d3 .drip{width:13px;--dc:#cc44ff;}
+.drips.d3 .drip:nth-child(1){--dh:10px;--ddd:0s;}
+.drips.d3 .drip:nth-child(2){--dh:14px;--ddd:-.5s;}
+.drips.d3 .drip:nth-child(3){--dh: 8px;--ddd:-1s;}
+.drips.d3 .drip:nth-child(4){--dh:13px;--ddd:-1.5s;}
+.drips.d3 .drip:nth-child(5){--dh:11px;--ddd:-.8s;}
+.drips.d3 .drip:nth-child(6){--dh: 9px;--ddd:-2s;}
+/* drips for tier 2 */
+.drips.d2 .drip{width:14px;--dc:#ff5f9e;}
+.drips.d2 .drip:nth-child(1){--dh:12px;--ddd:-.3s;}
+.drips.d2 .drip:nth-child(2){--dh: 9px;--ddd:-.9s;}
+.drips.d2 .drip:nth-child(3){--dh:15px;--ddd:-1.4s;}
+.drips.d2 .drip:nth-child(4){--dh:11px;--ddd:-.6s;}
+.drips.d2 .drip:nth-child(5){--dh: 8px;--ddd:-1.9s;}
+.drips.d2 .drip:nth-child(6){--dh:14px;--ddd:-2.4s;}
+.drips.d2 .drip:nth-child(7){--dh:10px;--ddd:-.2s;}
+.drips.d2 .drip:nth-child(8){--dh:13px;--ddd:-1.1s;}
+/* drips for tier 1 */
+.drips.d1 .drip{width:14.6px;--dc:#ff8a55;}
+.drips.d1 .drip:nth-child(1){--dh:13px;--ddd:0s;}
+.drips.d1 .drip:nth-child(2){--dh: 9px;--ddd:-.7s;}
+.drips.d1 .drip:nth-child(3){--dh:16px;--ddd:-1.3s;}
+.drips.d1 .drip:nth-child(4){--dh:11px;--ddd:-.4s;}
+.drips.d1 .drip:nth-child(5){--dh:14px;--ddd:-1.8s;}
+.drips.d1 .drip:nth-child(6){--dh: 8px;--ddd:-2.2s;}
+.drips.d1 .drip:nth-child(7){--dh:12px;--ddd:-.9s;}
+.drips.d1 .drip:nth-child(8){--dh:15px;--ddd:-1.6s;}
+.drips.d1 .drip:nth-child(9){--dh:10px;--ddd:-.3s;}
+.drips.d1 .drip:nth-child(10){--dh:13px;--ddd:-2.7s;}
+
+/* Sprinkles */
+.sprinkle {
+  position:absolute;
+  width:var(--sw); height:calc(var(--sw)*.45);
+  border-radius:2px; background:var(--sc);
+  transform:rotate(var(--sr));
+  top:var(--st); left:var(--sl);
+}
+
+/* Plate */
+.plate {
+  width:166px; height:16px;
+  background:linear-gradient(180deg,#f0f0f0,#aaa);
+  border-radius:0 0 10px 10px;
+  box-shadow:0 6px 24px rgba(0,0,0,.7);
+  position:relative;
+}
+.plate::after{
+  content:'';position:absolute;left:12px;right:12px;top:5px;
+  height:3px;border-radius:50%;background:rgba(255,255,255,.45);
+}
+
+/* ═══════════════════════════════════════════
+   TITLE  "Birthday"
+═══════════════════════════════════════════ */
+.title-birthday {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(3.5rem, 14vw, 10rem);
+  font-weight: 400; line-height: .9;
+  color: transparent;
+  background: linear-gradient(135deg, #fff 0%, var(--teal) 28%, var(--lilac) 55%, var(--rose) 85%, var(--gold) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  background-size: 350%;
+  animation: title-in 1.2s cubic-bezier(.23,1,.32,1) .6s both,
+             shimmer-bd 5s linear 1.8s infinite,
+             text-float 3.5s ease-in-out 2s infinite;
+  text-align: center;
+}
+@keyframes shimmer-bd { to{background-position:350% 50%;} }
+@keyframes text-float {
+  0%,100%{transform:translateY(0);}
+  50%    {transform:translateY(-9px);}
+}
+
+/* ═══════════════════════════════════════════
+   "to you" sub-line
+═══════════════════════════════════════════ */
+.subtitle {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: clamp(.7rem, 1.8vw, 1.1rem);
+  font-weight: 300;
+  letter-spacing: .55em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.38);
+  margin-top: .4em;
+  animation: fadeup 1s ease 1.2s both;
+}
+@keyframes fadeup{
+  from{opacity:0;transform:translateY(14px);}
+  to  {opacity:1;transform:translateY(0);}
+}
+
+/* ═══════════════════════════════════════════
+   BOTTOM  WISHES + DOTS ROW
+═══════════════════════════════════════════ */
+.footer {
+  position: fixed; bottom: 20px; left:0; right:0;
+  text-align: center; z-index: 5;
+  animation: fadeup 1s ease 2s both;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.footer-text {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: clamp(.55rem, 1.4vw, .8rem);
+  font-weight: 300;
+  letter-spacing: .3em; text-transform: uppercase;
+  color: rgba(255,255,255,.2);
+}
+.footer-text span { color: rgba(255,215,0,.45); }
+
+/* Animated dot-row */
+.dots { display:flex; gap:8px; justify-content:center; }
+.dot {
+  width:5px; height:5px; border-radius:50%;
+  background:var(--dc);
+  animation: dot-pulse 1.6s ease-in-out infinite var(--dd);
+}
+@keyframes dot-pulse{
+  0%,100%{transform:scale(1);opacity:.35;}
+  50%    {transform:scale(1.8);opacity:1;}
+}
+.dot:nth-child(1){--dc:var(--rose); --dd:0s;}
+.dot:nth-child(2){--dc:var(--gold); --dd:.2s;}
+.dot:nth-child(3){--dc:var(--teal); --dd:.4s;}
+.dot:nth-child(4){--dc:var(--lilac);--dd:.6s;}
+.dot:nth-child(5){--dc:var(--amber);--dd:.8s;}
+
+/* ═══════════════════════════════════════════
+   DECORATIVE HORIZONTAL RULE (top & bottom of ring)
+═══════════════════════════════════════════ */
+.divider {
+  display:flex; align-items:center; gap:10px;
+  animation: fadeup 1s ease .8s both;
+}
+.divider::before, .divider::after {
+  content:'';
+  width: clamp(30px,8vw,70px); height:1px;
+  background: linear-gradient(90deg, transparent, rgba(255,215,0,.35), transparent);
+}
+.divider-glyph {
+  font-size:.8rem; color:rgba(255,215,0,.45);
+  animation: spin-slow 12s linear infinite;
+}
+@keyframes spin-slow{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<!-- Deep background -->
+<div class="bg-space"></div>
+
+<!-- Star field -->
+<div class="stars"></div>
+
+<!-- Aurora sweeps -->
+<div class="aurora">
+  <div class="aurora-band"></div>
+  <div class="aurora-band"></div>
+  <div class="aurora-band"></div>
+  <div class="aurora-band"></div>
+</div>
+
+<!-- Floating orbs -->
+<div class="orbs">
+  <div class="orb"></div>
+  <div class="orb"></div>
+  <div class="orb"></div>
+  <div class="orb"></div>
+  <div class="orb"></div>
+</div>
+
+<!-- Shooting stars -->
+<div class="shoot-wrap">
+  <div class="shoot"></div>
+  <div class="shoot"></div>
+  <div class="shoot"></div>
+  <div class="shoot"></div>
+</div>
+
+<!-- Confetti -->
+<div class="confetti">
+  <div class="cf"></div><div class="cf"></div><div class="cf"></div><div class="cf"></div>
+  <div class="cf"></div><div class="cf"></div><div class="cf"></div><div class="cf"></div>
+  <div class="cf"></div><div class="cf"></div><div class="cf"></div><div class="cf"></div>
+  <div class="cf"></div><div class="cf"></div><div class="cf"></div><div class="cf"></div>
+  <div class="cf"></div><div class="cf"></div><div class="cf"></div><div class="cf"></div>
+  <div class="cf"></div><div class="cf"></div><div class="cf"></div><div class="cf"></div>
+  <div class="cf"></div><div class="cf"></div><div class="cf"></div><div class="cf"></div>
+  <div class="cf"></div><div class="cf"></div><div class="cf"></div><div class="cf"></div>
+  <div class="cf"></div><div class="cf"></div><div class="cf"></div><div class="cf"></div>
+  <div class="cf"></div><div class="cf"></div><div class="cf"></div><div class="cf"></div>
+  <div class="cf"></div><div class="cf"></div><div class="cf"></div><div class="cf"></div>
+  <div class="cf"></div><div class="cf"></div><div class="cf"></div><div class="cf"></div>
+  <div class="cf"></div><div class="cf"></div>
+</div>
+
+<!-- Corner sparkles -->
+<div class="sparkle s1">✦</div>
+<div class="sparkle s2">✦</div>
+<div class="sparkle s3">✦</div>
+<div class="sparkle s4">✦</div>
+<div class="sparkle s5">✧</div>
+<div class="sparkle s6">✧</div>
+<div class="sparkle s7">✦</div>
+<div class="sparkle s8">✦</div>
+
+<!-- ═══ MAIN SCENE ═══ -->
+<div class="scene">
+
+  <!-- "HAPPY" -->
+  <div class="title-happy">✦ &nbsp; Happy &nbsp; ✦</div>
+
+  <!-- Decorative divider -->
+  <div class="divider" style="margin-top:6px;">
+    <span class="divider-glyph">✦</span>
+  </div>
+
+  <!-- Ring + Cake -->
+  <div class="ring-scene">
+    <!-- Halos -->
+    <div class="halo"></div>
+    <div class="halo"></div>
+    <div class="halo"></div>
+    <div class="halo"></div>
+    <!-- Conic rings -->
+    <div class="ring ring-a"></div>
+    <div class="ring ring-b"></div>
+    <div class="ring ring-c"></div>
+    <div class="ring ring-d"></div>
+
+    <!-- ═══ CAKE ═══ -->
+    <div class="cake-center">
+
+      <!-- Candles row -->
+      <div class="candles">
+
+        <div class="candle c1">
+          <div class="flame-col">
+            <div class="f-outer"></div>
+            <div class="f-inner"></div>
+          </div>
+          <div class="wick"></div>
+          <div class="stick"></div>
+        </div>
+
+        <div class="candle c2">
+          <div class="flame-col">
+            <div class="f-outer"></div>
+            <div class="f-inner"></div>
+          </div>
+          <div class="wick"></div>
+          <div class="stick"></div>
+        </div>
+
+        <div class="candle c3">
+          <div class="flame-col">
+            <div class="f-outer"></div>
+            <div class="f-inner"></div>
+          </div>
+          <div class="wick"></div>
+          <div class="stick"></div>
+        </div>
+
+        <div class="candle c4">
+          <div class="flame-col">
+            <div class="f-outer"></div>
+            <div class="f-inner"></div>
+          </div>
+          <div class="wick"></div>
+          <div class="stick"></div>
+        </div>
+
+        <div class="candle c5">
+          <div class="flame-col">
+            <div class="f-outer"></div>
+            <div class="f-inner"></div>
+          </div>
+          <div class="wick"></div>
+          <div class="stick"></div>
+        </div>
+
+      </div><!-- /candles -->
+
+      <!-- Tier 3 (top) -->
+      <div class="tier t3">
+        <div class="tier-bg"></div>
+        <div class="tier-shine"></div>
+        <!-- sprinkles -->
+        <div class="sprinkle" style="--sw:4px;--sc:#ffd700;--sr:35deg;--st:20%;--sl:15%;"></div>
+        <div class="sprinkle" style="--sw:3px;--sc:#00e5ff;--sr:120deg;--st:55%;--sl:40%;"></div>
+        <div class="sprinkle" style="--sw:4px;--sc:#ffffff;--sr:75deg;--st:30%;--sl:65%;"></div>
+        <div class="sprinkle" style="--sw:3px;--sc:#ff4d8d;--sr:155deg;--st:60%;--sl:82%;"></div>
+        <div class="sprinkle" style="--sw:4px;--sc:#ffd700;--sr:200deg;--st:25%;--sl:52%;"></div>
+        <div class="sprinkle" style="--sw:3px;--sc:#d4aaff;--sr:10deg;--st:50%;--sl:25%;"></div>
+      </div>
+      <div class="drips d3">
+        <div class="drip"></div><div class="drip"></div><div class="drip"></div>
+        <div class="drip"></div><div class="drip"></div><div class="drip"></div>
+      </div>
+
+      <!-- Tier 2 -->
+      <div class="tier t2">
+        <div class="tier-bg"></div>
+        <div class="tier-shine"></div>
+        <div class="tier-band"></div>
+        <div class="sprinkle" style="--sw:5px;--sc:#ffd700;--sr:40deg;--st:18%;--sl:10%;"></div>
+        <div class="sprinkle" style="--sw:4px;--sc:#00e5ff;--sr:100deg;--st:55%;--sl:28%;"></div>
+        <div class="sprinkle" style="--sw:5px;--sc:#ffffff;--sr:60deg;--st:25%;--sl:48%;"></div>
+        <div class="sprinkle" style="--sw:4px;--sc:#ff4d8d;--sr:145deg;--st:62%;--sl:65%;"></div>
+        <div class="sprinkle" style="--sw:5px;--sc:#ff8c42;--sr:190deg;--st:20%;--sl:78%;"></div>
+        <div class="sprinkle" style="--sw:4px;--sc:#d4aaff;--sr:8deg;--st:50%;--sl:88%;"></div>
+        <div class="sprinkle" style="--sw:5px;--sc:#ffd700;--sr:250deg;--st:40%;--sl:35%;"></div>
+        <div class="sprinkle" style="--sw:4px;--sc:#00e5ff;--sr:310deg;--st:70%;--sl:55%;"></div>
+      </div>
+      <div class="drips d2">
+        <div class="drip"></div><div class="drip"></div><div class="drip"></div>
+        <div class="drip"></div><div class="drip"></div><div class="drip"></div>
+        <div class="drip"></div><div class="drip"></div>
+      </div>
+
+      <!-- Tier 1 (base) -->
+      <div class="tier t1">
+        <div class="tier-bg"></div>
+        <div class="tier-shine"></div>
+        <div class="tier-band"></div>
+        <div class="tier-band b2"></div>
+        <div class="sprinkle" style="--sw:5px;--sc:#ffd700;--sr:35deg;--st:15%;--sl:8%;"></div>
+        <div class="sprinkle" style="--sw:4px;--sc:#00e5ff;--sr:95deg;--st:55%;--sl:20%;"></div>
+        <div class="sprinkle" style="--sw:6px;--sc:#ffffff;--sr:55deg;--st:22%;--sl:36%;"></div>
+        <div class="sprinkle" style="--sw:4px;--sc:#ff4d8d;--sr:140deg;--st:65%;--sl:52%;"></div>
+        <div class="sprinkle" style="--sw:5px;--sc:#ff8c42;--sr:185deg;--st:18%;--sl:66%;"></div>
+        <div class="sprinkle" style="--sw:4px;--sc:#d4aaff;--sr:7deg;--st:50%;--sl:78%;"></div>
+        <div class="sprinkle" style="--sw:6px;--sc:#ffd700;--sr:245deg;--st:38%;--sl:90%;"></div>
+        <div class="sprinkle" style="--sw:4px;--sc:#00e5ff;--sr:305deg;--st:68%;--sl:44%;"></div>
+        <div class="sprinkle" style="--sw:5px;--sc:#ffffff;--sr:130deg;--st:30%;--sl:60%;"></div>
+        <div class="sprinkle" style="--sw:4px;--sc:#ff4d8d;--sr:220deg;--st:75%;--sl:14%;"></div>
+      </div>
+      <div class="drips d1">
+        <div class="drip"></div><div class="drip"></div><div class="drip"></div>
+        <div class="drip"></div><div class="drip"></div><div class="drip"></div>
+        <div class="drip"></div><div class="drip"></div><div class="drip"></div>
+        <div class="drip"></div>
+      </div>
+
+      <div class="plate"></div>
+    </div><!-- /cake-center -->
+  </div><!-- /ring-scene -->
+
+  <!-- Decorative divider -->
+  <div class="divider" style="margin-bottom:4px;">
+    <span class="divider-glyph">✦</span>
+  </div>
+
+  <!-- "Birthday" -->
+  <div class="title-birthday">Birthday</div>
+
+  <!-- "to you" -->
+  <div class="subtitle">✦ &nbsp;&nbsp; to &nbsp;&nbsp; you &nbsp;&nbsp; ✦</div>
+
+</div><!-- /scene -->
+
+<!-- Footer -->
+<div class="footer">
+  <div class="footer-text">May all your dreams come true &nbsp;—&nbsp; <span>wishing you infinite joy</span></div>
+  <div class="dots">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+</div>
+
+</body>
+</html>

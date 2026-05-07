@@ -1,0 +1,120 @@
+:root {
+  --primary-pink: #ff6b6b;
+  --gold: #ffd700;
+  --white: #ffffff;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: radial-gradient(circle, #fce4ec, #f8bbd0);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+}
+
+/* Card Container */
+.birthday-card {
+  perspective: 1500px;
+}
+
+.flipbook {
+  width: 300px;
+  height: 400px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Base Page Styling */
+.page {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  transform-origin: left;
+  transition: transform 1s ease-in-out;
+}
+
+.cover {
+  z-index: 2;
+  transform-style: preserve-3d;
+}
+
+.inside {
+  z-index: 1;
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* Front & Back Faces */
+.front, .back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 10px;
+}
+
+.front {
+  background: var(--primary-pink);
+  color: white;
+  border: 5px solid var(--gold);
+  z-index: 2;
+}
+
+.back {
+  background: #fffafa;
+  transform: rotateY(180deg);
+  z-index: 1;
+  padding: 20px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* The Flip Action */
+.birthday-card:hover .cover {
+  transform: rotateY(-160deg);
+}
+
+/* Floating Particles (CSS Only) */
+.confetti-container::before, 
+.confetti-container::after {
+  content: "✨";
+  position: absolute;
+  animation: particles 3s infinite linear;
+}
+
+@keyframes particles {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+}
+
+/* Animations */
+.cake {
+  font-size: 5rem;
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+.balloons {
+  font-size: 3rem;
+  margin-top: 20px;
+}
